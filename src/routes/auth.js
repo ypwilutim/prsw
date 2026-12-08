@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcryptjs');
 const { pool } = require('../config/db');
-const { generateToken } = require('../utils/auth');
+const { generateToken, verifyPassword } = require('../utils/auth');
 const { authMiddleware } = require('../utils/auth');
 const { getAllConfig, getNextUserId, generateRegistrationUsername, normalizePhone, updateConfig } = require('../utils/config');
 
@@ -25,7 +25,7 @@ router.post('/login', async (req, res) => {
       const matchesUser = rowUser === inputUser || (inputPhone && rowPhone && rowPhone === inputPhone);
       
       if (matchesUser) {
-        const valid = await bcrypt.compare(inputPass, row.password_hash);
+        const valid = await verifyPassword(inputPass, row);
         if (valid) {
           const user = {
             id: row.id,
@@ -83,13 +83,13 @@ router.post('/change-password', authMiddleware(['media', 'admin']), async (req, 
       return res.json({ status: 'error', message: 'User tidak ditemukan.' });
     }
 
-    const valid = await bcrypt.compare(oldPassword, rows[0].password_hash);
+    const valid = await verifyPassword(oldPassword, rows[0]);
     if (!valid) {
       return res.json({ status: 'error', message: 'Password lama salah.' });
     }
 
     const newHash = await bcrypt.hash(newPassword, 10);
-    await pool.execute('UPDATE users SET password_hash = ? WHERE username = ?', [newHash, username]);
+    await pool.execute('UPDATE users SET password_hash = ?, password_salt = "", password_algo = "" WHERE username = ?', [newHash, username]);
 
     res.json({ status: 'success', message: 'Password berhasil diubah.' });
   } catch (error) {
