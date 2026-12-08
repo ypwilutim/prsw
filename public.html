@@ -3,96 +3,917 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Galeri Publik - Media Center</title>
+  <title>Galeri PERSAWI 2026</title>
+  <meta name="description" content="Galeri dokumentasi PERSAWI 2026 - Perkemahan Santri Wahdah Islamiyah">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Galeri PERSAWI 2026">
+  <meta property="og:description" content="Dokumentasi momen-momen seru PERSAWI 2026">
+  <meta property="og:image" id="ogImage" content="">
+  <meta property="og:url" content="https://persawi.ypwilutim.com/public.html">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Galeri PERSAWI 2026">
+  <meta name="twitter:description" content="Dokumentasi momen-momen seru PERSAWI 2026">
+  <meta name="twitter:image" id="twitterImage" content="">
   <link rel="stylesheet" href="/public/tailwind.css?v=20261208">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="config.js?v=20261208"></script>
-</head>
-<body class="bg-slate-950 text-slate-100 min-h-screen">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --bg-elevated: #12121a;
+      --card: #181820;
+      --border: #2a2a3a;
+      --text: #f1f1f3;
+      --text-muted: #8b8b9a;
+      --primary: #00d47e;
+      --primary-dark: #00b86b;
+      --primary-glow: #00d47e40;
+      --accent: #ff6b35;
+      --accent-glow: #ff6b3540;
+      --danger: #ff4757;
+      --warning: #ffa502;
+    }
 
-  <header class="bg-gradient-to-br from-emerald-900 via-emerald-800 to-slate-900">
-    <div class="max-w-7xl mx-auto px-4 py-10 md:py-14">
-      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-        <div>
-          <span class="inline-block text-[11px] font-bold tracking-widest uppercase bg-amber-400 text-slate-900 px-3 py-1 rounded-full">Galeri Publik</span>
-          <h1 class="text-3xl md:text-5xl font-bold mt-4 text-white" id="eventName">Media Center</h1>
-          <p class="text-emerald-100 mt-2 text-sm md:text-base" id="eventSubtitle">Memuat informasi acara...</p>
-          <p class="text-emerald-300/80 mt-1 text-xs md:text-sm italic" id="eventSlogan"></p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <a id="sessionLink" href="login.html" class="text-sm bg-white/10 hover:bg-white/20 border border-white/20 px-4 py-2 rounded-lg font-medium">Masuk</a>
-          <button onclick="loadMedia()" class="text-sm bg-emerald-500 hover:bg-emerald-400 text-slate-900 px-4 py-2 rounded-lg font-semibold">Refresh</button>
-        </div>
+    * { box-sizing: border-box; }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #fafafa;
+        --bg-elevated: #ffffff;
+        --card: #ffffff;
+        --border: #e8e8ed;
+        --text: #1a1a2e;
+        --text-muted: #6b6b7a;
+        --primary: #00a86b;
+        --primary-dark: #00905a;
+        --primary-glow: #00a86b30;
+        --accent: #e85d2a;
+      }
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    h1, h2, h3, h4, h5, h6 { font-family: 'Space Grotesk', sans-serif; }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+    /* Feed Styles */
+    .feed-container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 0 16px 100px;
+    }
+
+    .feed-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: linear-gradient(180deg, var(--bg) 0%, var(--bg) 60%, transparent 100%);
+      padding: 16px 0 8px;
+      backdrop-filter: blur(20px);
+    }
+
+    .feed-header-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      background: linear-gradient(135deg, var(--primary) 0%, #00c9a7 100%);
+      border-radius: 50px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      color: #051a10;
+      box-shadow: 0 4px 20px var(--primary-glow);
+    }
+
+    .logo-badge::before {
+      content: '';
+      width: 24px;
+      height: 24px;
+      background: #051a10;
+      border-radius: 50%;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z'/%3E%3C/svg%3E") center/cover;
+      mask-mode: alpha;
+    }
+
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover { background: var(--bg-elevated); border-color: var(--primary); transform: scale(1.05); }
+    .icon-btn svg { width: 20px; height: 20px; }
+
+    /* Post Card - Instagram Style */
+    .post-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      margin-bottom: 24px;
+      overflow: hidden;
+      animation: slideUp 0.5s ease forwards;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    @keyframes slideUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .post-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+      gap: 12px;
+    }
+
+    .post-author {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: #051a10;
+      font-family: 'Space Grotesk', sans-serif;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px var(--primary-glow);
+    }
+
+    .author-info { min-width: 0; }
+
+    .author-name {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .author-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .author-meta .dot { width: 3px; height: 3px; border-radius: 50%; background: var(--text-muted); }
+
+    .post-menu-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .post-menu-btn:hover { background: var(--bg-elevated); color: var(--text); }
+
+    /* Post Media - Carousel Style */
+    .post-media {
+      position: relative;
+      background: #000;
+      aspect-ratio: 4/5;
+      overflow: hidden;
+    }
+
+    .post-media.carousel { aspect-ratio: auto; }
+
+    .media-carousel {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .carousel-slide {
+      flex: 0 0 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .carousel-slide img,
+    .carousel-slide video {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .carousel-indicators {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      z-index: 10;
+    }
+
+    .indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.5);
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .indicator.active { background: #fff; transform: scale(1.2); }
+
+    .carousel-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.5);
+      border: none;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      transition: all 0.2s;
+      z-index: 10;
+    }
+
+    .post-media:hover .carousel-nav { opacity: 1; }
+    .carousel-nav.prev { left: 12px; }
+    .carousel-nav.next { right: 12px; }
+    .carousel-nav:hover { background: rgba(0,0,0,0.8); transform: translateY(-50%) scale(1.1); }
+
+    .media-type-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(10px);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      z-index: 5;
+    }
+
+    .media-type-badge svg { width: 12px; height: 12px; }
+
+    /* Post Actions */
+    .post-actions {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      gap: 8px;
+    }
+
+    .action-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .action-btn svg { width: 22px; height: 22px; flex-shrink: 0; }
+    .action-btn:hover { background: var(--bg-elevated); }
+    .action-btn.liked { color: var(--danger); }
+    .action-btn.liked svg { fill: currentColor; }
+    .action-btn.shared { color: var(--primary); }
+    .action-btn.saved { color: var(--warning); }
+
+    .action-btn .count { font-size: 13px; color: var(--text-muted); }
+    .action-btn.liked .count { color: var(--danger); }
+
+    .actions-left { display: flex; gap: 4px; }
+    .actions-right { margin-left: auto; }
+
+    .share-menu {
+      position: relative;
+    }
+
+    .share-dropdown {
+      position: absolute;
+      bottom: 100%;
+      right: 0;
+      margin-bottom: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px;
+      min-width: 180px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px);
+      transition: all 0.2s;
+      z-index: 100;
+    }
+
+    .share-menu.open .share-dropdown {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .share-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s;
+    }
+
+    .share-option:hover { background: var(--bg-elevated); }
+    .share-option svg { width: 20px; height: 20px; color: var(--text-muted); }
+
+    /* Post Caption */
+    .post-caption {
+      padding: 0 16px 12px;
+    }
+
+    .caption-text {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .caption-text .hashtag { color: var(--primary); font-weight: 500; }
+    .caption-text .mention { color: var(--accent); font-weight: 500; }
+
+    .caption-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .caption-meta .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .caption-meta .badge.category { background: var(--primary-glow); border-color: var(--primary); color: var(--primary); }
+    .caption-meta .badge.unit { background: var(--accent-glow); border-color: var(--accent); color: var(--accent); }
+
+    /* Post Comments Preview */
+    .post-comments {
+      padding: 8px 16px 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .comments-count {
+      font-size: 13px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .comments-count:hover { color: var(--text); }
+
+    /* Floating Action Button */
+    .fab {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary) 0%, #00c9a7 100%);
+      border: none;
+      color: #051a10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 30px var(--primary-glow), 0 0 0 0 var(--primary-glow);
+      animation: fabPulse 2s ease-in-out infinite;
+      z-index: 1000;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes fabPulse {
+      0%, 100% { box-shadow: 0 8px 30px var(--primary-glow), 0 0 0 0 var(--primary-glow); }
+      50% { box-shadow: 0 8px 30px var(--primary-glow), 0 0 0 12px transparent; }
+    }
+
+    .fab:hover {
+      transform: scale(1.1) rotate(90deg);
+      box-shadow: 0 12px 40px var(--primary-glow);
+    }
+
+    .fab:active { transform: scale(0.95); }
+
+    .fab svg { width: 28px; height: 28px; transition: transform 0.3s; }
+    .fab:hover svg { transform: rotate(-90deg); }
+
+    .fab.hidden { opacity: 0; visibility: hidden; transform: scale(0.5); pointer-events: none; }
+
+    /* Upload Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(8px);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s;
+    }
+
+    .modal-overlay.open { opacity: 1; visibility: visible; }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow: hidden;
+      transform: scale(0.9) translateY(20px);
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .modal-overlay.open .modal { transform: scale(1) translateY(0); }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title { font-size: 18px; font-weight: 700; font-family: 'Space Grotesk', sans-serif; }
+
+    .modal-close {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .modal-close:hover { background: var(--bg-elevated); border-color: var(--danger); color: var(--danger); }
+
+    .modal-body { padding: 24px; overflow-y: auto; max-height: 60vh; }
+
+    .form-group { margin-bottom: 20px; }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      padding: 14px 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      color: var(--text);
+      font-size: 15px;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-glow);
+    }
+
+    .form-input::placeholder { color: var(--text-muted); opacity: 0.6; }
+
+    .form-textarea { min-height: 100px; resize: vertical; }
+
+    .file-upload-area {
+      border: 2px dashed var(--border);
+      border-radius: 16px;
+      padding: 32px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .file-upload-area:hover,
+    .file-upload-area.drag-over {
+      border-color: var(--primary);
+      background: var(--primary-glow);
+    }
+
+    .file-upload-area input { display: none; }
+
+    .upload-icon { width: 48px; height: 48px; color: var(--text-muted); margin: 0 auto 12px; transition: color 0.2s; }
+    .file-upload-area:hover .upload-icon { color: var(--primary); }
+
+    .file-upload-text { font-size: 14px; color: var(--text); font-weight: 500; }
+    .file-upload-hint { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+    .file-previews { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+
+    .file-preview {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .file-preview img,
+    .file-preview video { width: 100%; height: 100%; object-fit: cover; }
+
+    .file-preview .remove {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.7);
+      color: #fff;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .file-preview .remove:hover { background: var(--danger); }
+
+    .modal-footer {
+      display: flex;
+      gap: 12px;
+      padding: 20px 24px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-elevated);
+    }
+
+    .btn {
+      flex: 1;
+      padding: 14px 24px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: inherit;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, #00c9a7 100%);
+      color: #051a10;
+    }
+
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px var(--primary-glow); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover { background: var(--bg-elevated); border-color: var(--primary); }
+
+    /* Toast Notifications */
+    .toast-container {
+      position: fixed;
+      bottom: 100px;
+      right: 24px;
+      z-index: 3000;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+      animation: slideInRight 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      min-width: 280px;
+      max-width: 360px;
+    }
+
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(100px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .toast.success { border-left: 4px solid var(--primary); }
+    .toast.error { border-left: 4px solid var(--danger); }
+    .toast.info { border-left: 4px solid var(--accent); }
+
+    .toast-icon { width: 24px; height: 24px; flex-shrink: 0; }
+    .toast.success .toast-icon { color: var(--primary); }
+    .toast.error .toast-icon { color: var(--danger); }
+    .toast.info .toast-icon { color: var(--accent); }
+
+    .toast-content { flex: 1; min-width: 0; }
+    .toast-title { font-weight: 600; font-size: 14px; }
+    .toast-message { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+    .toast-close {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .toast-close:hover { background: var(--bg); color: var(--text); }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state svg { width: 80px; height: 80px; margin-bottom: 20px; opacity: 0.5; }
+    .empty-state h3 { font-size: 20px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+    .empty-state p { font-size: 15px; max-width: 280px; margin: 0 auto; line-height: 1.6; }
+
+    /* Loading Skeleton */
+    .skeleton { background: linear-gradient(90deg, var(--bg-elevated) 25%, var(--border) 50%, var(--bg-elevated) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 8px; }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+    .skeleton-post {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .skeleton-header { padding: 16px; display: flex; gap: 12px; }
+    .skeleton-avatar { width: 40px; height: 40px; border-radius: 50%; }
+    .skeleton-text { height: 14px; border-radius: 4px; flex: 1; }
+    .skeleton-media { aspect-ratio: 4/5; }
+    .skeleton-actions { padding: 12px 16px; display: flex; gap: 16px; }
+    .skeleton-action { width: 40px; height: 20px; border-radius: 4px; }
+    .skeleton-caption { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 8px; }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .feed-container { padding: 0 12px 100px; }
+      .post-media { aspect-ratio: 1/1; }
+      .fab { bottom: 16px; right: 16px; width: 56px; height: 56px; }
+      .modal { border-radius: 20px 20px 0 0; max-height: 85vh; }
+      .modal-body { max-height: 50vh; }
+    }
+
+    /* Reduce motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Feed Header -->
+  <header class="feed-header">
+    <div class="feed-header-content">
+      <div class="logo-badge" id="eventBadge">PERSAWI 2026</div>
+      <div class="header-actions">
+        <button class="icon-btn" id="refreshBtn" aria-label="Refresh galeri">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        </button>
+        <button class="icon-btn" id="filterBtn" aria-label="Filter">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        </button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 py-6 md:py-8 space-y-6">
-
-    <section class="grid grid-cols-2 md:grid-cols-4 gap-3">
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-        <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Total File</p>
-        <p class="text-2xl md:text-3xl font-bold mt-1" id="statTotal">0</p>
-      </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-        <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Foto</p>
-        <p class="text-2xl md:text-3xl font-bold mt-1 text-sky-400" id="statFoto">0</p>
-      </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-        <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Video</p>
-        <p class="text-2xl md:text-3xl font-bold mt-1 text-purple-400" id="statVideo">0</p>
-      </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-        <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Unit Sekolah</p>
-        <p class="text-2xl md:text-3xl font-bold mt-1 text-amber-400" id="statUnit">0</p>
-      </div>
-    </section>
-
-    <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 grid grid-cols-1 md:grid-cols-3 gap-3">
-      <select id="filterUnit" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
-        <option value="">Semua Unit Sekolah</option>
-      </select>
-      <select id="filterKategori" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
-        <option value="">Semua Kategori</option>
-      </select>
-      <input id="searchInput" type="search" placeholder="Cari keterangan, file, atau pengunggah..." class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
-    </section>
-
-    <section>
-      <div id="gallery" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-        <div class="col-span-full text-center py-16 text-slate-500 text-sm">Memuat galeri...</div>
-      </div>
-      <div id="emptyState" class="hidden text-center py-16">
-        <p class="text-4xl mb-3">🖼️</p>
-        <p class="text-slate-400 font-medium">Belum ada dokumentasi yang ditampilkan.</p>
-      </div>
-    </section>
-
+  <!-- Feed Container -->
+  <main class="feed-container" id="feedContainer">
+    <!-- Posts will be injected here -->
+    <div id="emptyState" class="empty-state hidden">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+      <h3>Belum ada dokumentasi</h3>
+      <p>Jadilah yang pertama mengunggah momen PERSAWI 2026!</p>
+    </div>
   </main>
 
-  <footer class="border-t border-slate-900 py-6 text-center text-xs text-slate-600">
-    Media Center <span id="footerEvent">PERSAWI 2026</span> &middot; YPWI Luwu Timur
-  </footer>
+  <!-- Floating Action Button -->
+  <button class="fab hidden" id="fabUpload" aria-label="Upload dokumentasi">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  </button>
 
-  <div id="lightbox" class="fixed inset-0 z-50 hidden bg-black/95 p-4 md:p-8">
-    <div class="max-w-6xl mx-auto h-full flex flex-col">
-      <div class="flex items-start justify-between gap-4 pb-3">
-        <div class="min-w-0">
-          <h3 class="font-semibold text-white truncate" id="lightboxTitle"></h3>
-          <p class="text-xs text-slate-400 mt-1" id="lightboxMeta"></p>
-        </div>
-        <button data-close-lightbox class="shrink-0 w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 text-white text-lg leading-none">&times;</button>
+  <!-- Upload Modal -->
+  <div class="modal-overlay" id="uploadModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">Upload Dokumentasi</h2>
+        <button class="modal-close" id="modalClose" aria-label="Tutup">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
-      <div id="lightboxContent" class="flex-1 min-h-0 flex items-center justify-center"></div>
-      <div id="lightboxThumbs" class="flex gap-2 overflow-x-auto py-3"></div>
-      <div class="flex items-center justify-between gap-3 pb-1 text-xs text-slate-300">
-        <button type="button" data-lightbox-prev class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20">‹ Sebelumnya</button>
-        <span id="lightboxCounter" class="text-slate-400"></span>
-        <button type="button" data-lightbox-next class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20">Berikutnya ›</button>
+      <form id="uploadForm" class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Unit / Sekolah</label>
+          <input type="text" id="uploadUnit" class="form-input" readonly placeholder="Memuat unit...">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nama Petugas Media</label>
+          <input type="text" id="uploadUploader" class="form-input" required placeholder="Nama Anda">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Kategori</label>
+          <select id="uploadKategori" class="form-select" required>
+            <option value="">Pilih kategori</option>
+            <option value="Persiapan_Latihan">Persiapan & Latihan</option>
+            <option value="Keberangkatan_Kedatangan">Perjalanan & Kedatangan</option>
+            <option value="Mendirikan_Tenda">Mendirikan Tenda</option>
+            <option value="Makan_Bersama">Makan Bersama</option>
+            <option value="Kegiatan_Lomba">Kegiatan Utama & Lomba</option>
+            <option value="Candid_Lainnya">Candid / Lainnya</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Keterangan</label>
+          <textarea id="uploadKeterangan" class="form-textarea" required placeholder="Ceritakan momen ini... (misal: Suasana pembukaan di lapangan utama)"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Foto / Video</label>
+          <div class="file-upload-area" id="fileUploadArea">
+            <input type="file" id="fileInput" accept="image/*,video/*" multiple>
+            <svg class="upload-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <div class="file-upload-text">Pilih atau tarik file ke sini</div>
+            <div class="file-upload-hint">Maksimal 5GB per file. Bisa pilih banyak file sekaligus.</div>
+          </div>
+          <div class="file-previews" id="filePreviews"></div>
+        </div>
+      </form>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="modalCancel">Batal</button>
+        <button type="submit" form="uploadForm" class="btn btn-primary" id="btnUpload">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Unggah</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share Modal -->
+  <div class="modal-overlay" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <div class="modal" style="max-width: 360px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="shareTitle">Bagikan Post</h2>
+        <button class="modal-close" id="shareClose" aria-label="Tutup">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" style="padding: 16px 24px 24px;">
+        <div class="share-options" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+          <button type="button" class="share-option-btn" data-share="whatsapp" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px;background:var(--bg);border:1px solid var(--border);border-radius:16px;cursor:pointer;transition:all 0.2s;">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#25D366" width="28" height="28"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.67-.297-.472-.498-.472-.57-.521-.099-.074-.198-.174-.396-.174H5.125c-.472 0-.944.074-1.293.297-.35.224-.424.498-.449.847-.024.35.074.701.074 1.051 0 .074-.124-.174-.372-.174h-.792c-.297 0-.521.025-.745.324-.224.298-.347.846-.324 1.121.024.298.396.846 1.241 1.491.35.273.847.767 1.67 1.713 2.412 2.807 2.543 2.908 5.187 2.795 2.643-.114 3.11-.62 3.11-.62.424-.025.916-.198.99-.372.074-.174.223-.472.174-.597-.049-.125-.52-.943-.94-1.964-.424-.99-1.092-2.16-1.49-2.855-.423-.695-.62-1.26-.745-1.585-.1-.273-.297-.57-.498-.793-.223-.248-.472-.323-.695-.424-.224-.074-.423-.074-.67-.049-.224.025-.745.447-.916 1.165-.173.695-.347 1.165-.42 1.337-.073.199-.272.223-.446.297-.174.074-.347.124-.52.124-.174 0-.348-.05-.522-.174z"/></svg>
+            <span style="font-size:12px;font-weight:600;">WhatsApp</span>
+          </button>
+          <button type="button" class="share-option-btn" data-share="copy" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px;background:var(--bg);border:1px solid var(--border);border-radius:16px;cursor:pointer;transition:all 0.2s;">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="28" height="28"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span style="font-size:12px;font-weight:600;">Salin Link</span>
+          </button>
+          <button type="button" class="share-option-btn" data-share="native" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px;background:var(--bg);border:1px solid var(--border);border-radius:16px;cursor:pointer;transition:all 0.2s;">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="28" height="28"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            <span style="font-size:12px;font-weight:600;">Bagikan ke...</span>
+          </button>
+          <button type="button" class="share-option-btn" data-share="instagram" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px;background:var(--bg);border:1px solid var(--border);border-radius:16px;cursor:pointer;transition:all 0.2s;">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="28" height="28"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+            <span style="font-size:12px;font-weight:600;">Instagram Story</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
+    // ============ CONSTANTS & STATE ============
     const KATEGORI_LABEL = {
       Persiapan_Latihan: 'Persiapan & Latihan',
       Keberangkatan_Kedatangan: 'Perjalanan & Kedatangan',
@@ -102,332 +923,598 @@
       Candid_Lainnya: 'Candid / Lainnya'
     };
 
+    const KATEGORI_ICON = {
+      Persiapan_Latihan: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M21 12V7H5"/><path d="M16 17H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5"/><polyline points="7 7 12 12 17 7"/></svg>',
+      Keberangkatan_Kedatangan: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M2 12h20"/><path d="M22 17V7"/><path d="M6 7H2v11h16v-4"/></svg>',
+      Mendirikan_Tenda: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M3.5 21 14 3"/><path d="M20.5 21 10 3"/><path d="M15.5 21 12 15l-3.5 6"/><path d="M2 21h20"/></svg>',
+      Makan_Bersama: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M12 3v12"/><path d="M8 11h8"/><path d="M5 17a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-4z"/></svg>',
+      Kegiatan_Lomba: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>',
+      Candid_Lainnya: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>'
+    };
+
     let allMedia = [];
-    let currentAlbum = { id: '', items: [], index: 0 };
+    let selectedFiles = [];
+    let currentSharePost = null;
 
-    function kategoriLabel(kategori) {
-      return KATEGORI_LABEL[kategori] || kategori || 'Lainnya';
+    // ============ UTILITY FUNCTIONS ============
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
     }
 
-    function previewHtml(item, size, extraClass) {
-      const isVideo = item.filetype === 'video';
-      const mediaUrl = safeUrl(item.drive_url);
-      const caption = item.keterangan || item.filename || 'Dokumentasi';
-      const hasMedia = mediaUrl && mediaUrl !== '#';
-
-      if (!hasMedia) {
-        // Placeholder for missing media
-        return `<div class="${extraClass} flex items-center justify-center bg-slate-800 text-slate-500">
-          <span class="text-center p-4">${isVideo ? '📹 Video tidak tersedia' : '🖼️ Gambar tidak tersedia'}</span>
-        </div>`;
-      }
-
-      return isVideo
-        ? `<video src="${escapeHtml(mediaUrl)}" preload="metadata" muted playsinline class="${extraClass}"></video>`
-        : `<img src="${escapeHtml(mediaUrl)}" alt="${escapeHtml(caption)}" loading="lazy" class="${extraClass}">`;
+    function safeUrl(url) {
+      return url && /^https?:\/\//i.test(url) ? url : '#';
     }
 
-    function albumCover(items) {
-      if (items.length <= 1) {
-        const item = items[0];
-        const isVideo = item.filetype === 'video';
-        const mediaUrl = safeUrl(item.drive_url);
-        const hasMedia = mediaUrl && mediaUrl !== '#';
-        const overlay = isVideo
-          ? '<span class="absolute inset-0 flex items-center justify-center bg-black/25"><span class="w-12 h-12 rounded-full bg-white/90 text-slate-900 flex items-center justify-center text-lg">▶</span></span>'
-          : '';
-        
-        if (!hasMedia) {
-          return `<div class="relative w-full h-full flex items-center justify-center bg-slate-800 text-slate-500">
-            ${isVideo ? '📹 Video tidak tersedia' : '🖼️ Gambar tidak tersedia'}
-          </div>`;
-        }
-        
-        return `<div class="relative w-full h-full">${previewHtml(item, 800, 'w-full h-full object-cover')}${overlay}</div>`;
-      }
+    function formatRelativeTime(dateString) {
+      const date = new Date(dateString);
+      const now = new Date();
+      const diffMs = now - date;
+      const diffMins = Math.floor(diffMs / 60000);
+      const diffHours = Math.floor(diffMs / 3600000);
+      const diffDays = Math.floor(diffMs / 86400000);
 
-      const covers = items.slice(0, 4);
-      let cells = covers.map(function (item) {
-        const isVideo = item.filetype === 'video';
-        const mediaUrl = safeUrl(item.drive_url);
-        const hasMedia = mediaUrl && mediaUrl !== '#';
-        const overlay = isVideo
-          ? '<span class="absolute inset-0 flex items-center justify-center bg-black/25"><span class="w-8 h-8 rounded-full bg-white/90 text-slate-900 flex items-center justify-center text-xs">▶</span></span>'
-          : '';
-        
-        if (!hasMedia) {
-          return `<div class="relative overflow-hidden bg-slate-800 flex items-center justify-center text-slate-500">
-            ${isVideo ? '📹 Video tidak tersedia' : '🖼️ Gambar tidak tersedia'}
-          </div>`;
-        }
-        
-        return `<div class="relative overflow-hidden bg-slate-800">${previewHtml(item, 400, 'w-full h-full object-cover')}${overlay}</div>`;
-      }).join('');
-
-      if (covers.length === 3) cells += '<div class="bg-slate-800"></div>';
-
-      const rows = covers.length === 2 ? '' : ' grid-rows-2';
-      return `<div class="grid grid-cols-2${rows} gap-0.5 w-full h-full">${cells}</div>`;
+      if (diffMins < 1) return 'Baru saja';
+      if (diffMins < 60) return `${diffMins}m`;
+      if (diffHours < 24) return `${diffHours}j`;
+      if (diffDays < 7) return `${diffDays}h`;
+      return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
     }
 
-    function albumCardTemplate(album) {
-      const items = album.items;
+    function getInitials(name) {
+      return name.split(/\s+/).map(w => w[0]).join('').toUpperCase().slice(0, 2);
+    }
+
+    function parseHashtagsAndMentions(text) {
+      return escapeHtml(text)
+        .replace(/#(\w+)/g, '<span class="hashtag">#$1</span>')
+        .replace(/@(\w+)/g, '<span class="mention">@$1</span>');
+    }
+
+    // ============ TOAST NOTIFICATIONS ============
+    function showToast(type, title, message) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      const icons = {
+        success: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+        error: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+        info: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
+      };
+      toast.innerHTML = `
+        <div class="toast-icon">${icons[type]}</div>
+        <div class="toast-content">
+          <div class="toast-title">${escapeHtml(title)}</div>
+          <div class="toast-message">${escapeHtml(message)}</div>
+        </div>
+        <button class="toast-close" aria-label="Tutup"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      `;
+      toast.querySelector('.toast-close').onclick = () => toast.remove();
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 5000);
+    }
+
+    // ============ MODAL MANAGEMENT ============
+    function openModal(modalId) {
+      document.getElementById(modalId).classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // ============ RENDER POST CARD ============
+    function renderPostCard(post, index) {
+      const items = post.items;
       const first = items[0];
       const isVideo = first.filetype === 'video';
-      const caption = first.keterangan || first.filename || 'Dokumentasi';
-      const count = items.length;
-      const videoCount = items.filter(function (item) { return item.filetype === 'video'; }).length;
-      const photoCount = count - videoCount;
-      const countLabel = [
-        photoCount ? photoCount + ' foto' : '',
-        videoCount ? videoCount + ' video' : ''
-      ].filter(Boolean).join(' • ');
-
+      const hasMultiple = items.length > 1;
       const mediaUrl = safeUrl(first.drive_url);
-      const hasMedia = mediaUrl && mediaUrl !== '#';
+      const hasMedia = mediaUrl !== '#';
+
+      const likes = first.likes || 0;
+      const comments = first.comments || 0;
+      const shares = first.shares || 0;
+
+      const avatarColor = `hsl(${first.uploader.split('').reduce((a, c) => a + c.charCodeAt(0), 0) % 360}, 60%, 45%)`;
 
       return `
-        <article class="group bg-slate-900 border border-slate-800 rounded-xl overflow-hidden flex flex-col">
-          <button type="button" data-album="${escapeHtml(album.id)}" class="relative block w-full aspect-[4/3] bg-slate-800 overflow-hidden text-left">
-            ${albumCover(items)}
-            <span class="absolute top-2 right-2 text-[10px] font-bold px-2 py-1 rounded-full bg-black/70 text-white">${count} file</span>
-          </button>
-          <div class="p-3 flex flex-col gap-2 flex-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">${escapeHtml(kategoriLabel(first.kategori))}</span>
-              <span class="flex gap-1">
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-500/15 text-slate-300">LOCAL</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded ${isVideo ? 'bg-purple-500/15 text-purple-300' : 'bg-sky-500/15 text-sky-300'}">${countLabel || (isVideo ? 'VIDEO' : 'FOTO')}</span>
-              </span>
+        <article class="post-card" style="animation-delay: ${index * 0.08}s" data-post-id="${escapeHtml(post.id)}">
+          <header class="post-header">
+            <div class="post-author">
+              <div class="avatar" style="background: ${avatarColor}">${escapeHtml(getInitials(first.uploader))}</div>
+              <div class="author-info">
+                <div class="author-name">${escapeHtml(first.uploader)}</div>
+                <div class="author-meta">
+                  <span>${escapeHtml(first.unit)}</span>
+                  <span class="dot"></span>
+                  <span>${formatRelativeTime(first.timestamp)}</span>
+                </div>
+              </div>
             </div>
-            <p class="text-sm font-semibold text-slate-100 line-clamp-2">${escapeHtml(caption)}</p>
-            <p class="text-xs text-slate-400">${escapeHtml(first.unit)}</p>
-            <div class="mt-auto pt-2 border-t border-slate-800 flex items-center justify-between gap-2 text-[11px] text-slate-500">
-              <span class="truncate">${escapeHtml(first.uploader)}</span>
-              <span class="shrink-0">${escapeHtml(first.timestamp)}</span>
-            </div>
-            <div class="flex gap-2 pt-1">
-              <button type="button" data-album="${escapeHtml(album.id)}" class="flex-1 text-xs bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-semibold py-1.5 rounded-md">${count > 1 ? 'Lihat Album' : 'Lihat'}</button>
-              ${hasMedia 
-                ? `<a href="${escapeHtml(mediaUrl)}" target="_blank" rel="noopener" class="flex-1 text-center text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 py-1.5 rounded-md">Buka</a>`
-                : `<span class="flex-1 text-center text-xs bg-slate-700 text-slate-400 py-1.5 rounded-md cursor-not-allowed">Tidak tersedia</span>`
+            <button class="post-menu-btn" aria-label="Opsi post">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+            </button>
+          </header>
+
+          <div class="post-media ${hasMultiple ? 'carousel' : ''}" data-carousel="${hasMultiple ? post.id : ''}">
+            ${hasMultiple ? `
+              <div class="media-carousel" id="carousel-${escapeHtml(post.id)}">
+                ${items.map((item, i) => `
+                  <div class="carousel-slide" data-index="${i}">
+                    ${item.filetype === 'video'
+                      ? `<video src="${escapeHtml(safeUrl(item.drive_url))}" muted playsinline preload="metadata" ${!hasMedia ? 'style="display:none"' : ''}></video>`
+                      : `<img src="${escapeHtml(safeUrl(item.drive_url))}" alt="${escapeHtml(item.keterangan || item.filename || 'Dokumentasi')}" loading="lazy" ${!hasMedia ? 'style="display:none"' : ''}>`
+                    }
+                    ${!hasMedia ? `<div class="flex items-center justify-center h-full w-full bg-slate-800 text-slate-500">${item.filetype === 'video' ? '📹 Video tidak tersedia' : '🖼️ Gambar tidak tersedia'}</div>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+              <div class="carousel-indicators" id="indicators-${escapeHtml(post.id)}">
+                ${items.map((_, i) => `<button class="indicator ${i === 0 ? 'active' : ''}" data-index="${i}" aria-label="Slide ${i + 1}"></button>`).join('')}
+              </div>
+              <button class="carousel-nav prev" aria-label="Sebelumnya"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><polyline points="15 18 9 12 15 6"/></svg></button>
+              <button class="carousel-nav next" aria-label="Berikutnya"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><polyline points="9 18 15 12 9 6"/></svg></button>
+            ` : `
+              ${isVideo
+                ? `<video src="${escapeHtml(mediaUrl)}" muted playsinline preload="metadata" ${!hasMedia ? 'style="display:none"' : ''}></video>`
+                : `<img src="${escapeHtml(mediaUrl)}" alt="${escapeHtml(first.keterangan || first.filename || 'Dokumentasi')}" loading="lazy" ${!hasMedia ? 'style="display:none"' : ''}>`
               }
+              ${!hasMedia ? `<div class="flex items-center justify-center h-full w-full bg-slate-800 text-slate-500">${isVideo ? '📹 Video tidak tersedia' : '🖼️ Gambar tidak tersedia'}</div>` : ''}
+            `}
+            ${isVideo && hasMedia ? `<div class="media-type-badge"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>Video</span></div>` : ''}
+          </div>
+
+          <div class="post-actions">
+            <div class="actions-left">
+              <button class="action-btn like-btn" data-action="like" data-post-id="${escapeHtml(post.id)}">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                <span class="count">${formatCount(likes)}</span>
+              </button>
+              <button class="action-btn comment-btn" data-action="comment" data-post-id="${escapeHtml(post.id)}">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span class="count">${formatCount(comments)}</span>
+              </button>
+              <button class="action-btn share-btn" data-action="share" data-post-id="${escapeHtml(post.id)}">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                <span class="count">${formatCount(shares)}</span>
+              </button>
             </div>
+            <div class="actions-right">
+              <button class="action-btn save-btn" data-action="save" data-post-id="${escapeHtml(post.id)}">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="post-caption">
+            <p class="caption-text">${parseHashtagsAndMentions(first.keterangan || first.filename || 'Dokumentasi')}</p>
+            <div class="caption-meta">
+              <span class="badge category">${KATEGORI_ICON[first.kategori] || ''}${escapeHtml(KATEGORI_LABEL[first.kategori] || first.kategori || 'Lainnya')}</span>
+              <span class="badge unit">${escapeHtml(first.unit)}</span>
+            </div>
+          </div>
+
+          <div class="post-comments">
+            <button class="comments-count" data-action="view-comments" data-post-id="${escapeHtml(post.id)}">
+              Lihat ${comments} komentar${comments > 0 ? ' lainnya' : ''}
+            </button>
           </div>
         </article>
       `;
     }
 
-    function getFilteredMedia() {
-      const unit = document.getElementById('filterUnit').value;
-      const kategori = document.getElementById('filterKategori').value;
-      const query = document.getElementById('searchInput').value.trim().toLowerCase();
-
-      return allMedia.filter(item => {
-        if (unit && item.unit !== unit) return false;
-        if (kategori && item.kategori !== kategori) return false;
-        if (!query) return true;
-        return [item.filename, item.keterangan, item.uploader, item.unit, item.kategori]
-          .some(value => String(value || '').toLowerCase().includes(query));
-      });
+    function formatCount(num) {
+      if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+      if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+      return num;
     }
 
-    function getAlbums() {
-      const filtered = getFilteredMedia();
-      const map = new Map();
-
-      filtered.forEach(function (item) {
-        const key = item.batch_id || item.id;
-        if (!map.has(key)) map.set(key, []);
-        map.get(key).push(item);
-      });
-
-      return Array.from(map.entries()).map(function (entry) {
-        const items = entry[1].slice().sort(function (a, b) {
-          return String(a.timestamp || '').localeCompare(String(b.timestamp || ''));
-        });
-        return { id: entry[0], items: items };
-      });
+    // ============ RENDER SKELETON ============
+    function renderSkeleton(count = 3) {
+      return Array.from({ length: count }, () => `
+        <article class="skeleton-post">
+          <div class="skeleton-header">
+            <div class="skeleton skeleton-avatar"></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:6px;">
+              <div class="skeleton skeleton-text" style="width:60%"></div>
+              <div class="skeleton skeleton-text" style="width:40%"></div>
+            </div>
+          </div>
+          <div class="skeleton skeleton-media"></div>
+          <div class="skeleton-actions">
+            <div class="skeleton skeleton-action"></div>
+            <div class="skeleton skeleton-action"></div>
+            <div class="skeleton skeleton-action"></div>
+            <div style="flex:1"></div>
+            <div class="skeleton skeleton-action" style="width:30px"></div>
+          </div>
+          <div class="skeleton-caption">
+            <div class="skeleton skeleton-text" style="width:80%"></div>
+            <div class="skeleton skeleton-text" style="width:50%"></div>
+            <div class="skeleton skeleton-text" style="width:30%"></div>
+          </div>
+        </article>
+      `).join('');
     }
 
-    function renderGallery() {
-      const gallery = document.getElementById('gallery');
-      const empty = document.getElementById('emptyState');
-      const albums = getAlbums();
+    // ============ RENDER FEED ============
+    function renderFeed() {
+      const container = document.getElementById('feedContainer');
+      const emptyState = document.getElementById('emptyState');
 
-      if (albums.length === 0) {
-        gallery.innerHTML = '';
-        empty.classList.remove('hidden');
+      if (allMedia.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
         return;
       }
 
-      empty.classList.add('hidden');
-      gallery.innerHTML = albums.map(albumCardTemplate).join('');
+      emptyState.classList.add('hidden');
+
+      // Group by batch_id
+      const postsMap = new Map();
+      allMedia.forEach(item => {
+        const key = item.batch_id || item.id;
+        if (!postsMap.has(key)) postsMap.set(key, []);
+        postsMap.get(key).push(item);
+      });
+
+      const posts = Array.from(postsMap.entries()).map(([id, items]) => ({
+        id,
+        items: items.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp))
+      })).sort((a, b) => new Date(b.items[0].timestamp) - new Date(a.items[0].timestamp));
+
+      container.innerHTML = posts.map(renderPostCard).join('');
+
+      // Initialize carousels
+      posts.forEach(post => {
+        if (post.items.length > 1) {
+          initCarousel(post.id);
+        }
+      });
+
+      // Attach action listeners
+      attachActionListeners();
     }
 
-    function populateFilters() {
-      const units = [...new Set(allMedia.map(item => item.unit).filter(Boolean))].sort();
-      const kategori = [...new Set(allMedia.map(item => item.kategori).filter(Boolean))].sort();
-      const unitSelect = document.getElementById('filterUnit');
-      const kategoriSelect = document.getElementById('filterKategori');
-      const currentUnit = unitSelect.value;
-      const currentKategori = kategoriSelect.value;
+    // ============ CAROUSEL ============
+    function initCarousel(postId) {
+      const carousel = document.getElementById(`carousel-${postId}`);
+      const indicators = document.getElementById(`indicators-${postId}`);
+      if (!carousel || !indicators) return;
 
-      unitSelect.innerHTML = '<option value="">Semua Unit Sekolah</option>' +
-        units.map(unit => `<option value="${escapeHtml(unit)}">${escapeHtml(unit)}</option>`).join('');
-      kategoriSelect.innerHTML = '<option value="">Semua Kategori</option>' +
-        kategori.map(item => `<option value="${escapeHtml(item)}">${escapeHtml(kategoriLabel(item))}</option>`).join('');
+      const slides = carousel.querySelectorAll('.carousel-slide');
+      const indicatorBtns = indicators.querySelectorAll('.indicator');
+      const prevBtn = carousel.parentElement.querySelector('.carousel-nav.prev');
+      const nextBtn = carousel.parentElement.querySelector('.carousel-nav.next');
+      let currentIndex = 0;
 
-      unitSelect.value = currentUnit;
-      kategoriSelect.value = currentKategori;
+      function goToSlide(index) {
+        currentIndex = Math.max(0, Math.min(index, slides.length - 1));
+        carousel.style.transform = `translateX(-${currentIndex * 100}%)`;
+        indicatorBtns.forEach((btn, i) => btn.classList.toggle('active', i === currentIndex));
+      }
+
+      indicatorBtns.forEach((btn, i) => {
+        btn.onclick = () => goToSlide(i);
+      });
+
+      prevBtn?.addEventListener('click', () => goToSlide(currentIndex - 1));
+      nextBtn?.addEventListener('click', () => goToSlide(currentIndex + 1));
+
+      // Touch swipe
+      let startX = 0;
+      carousel.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, { passive: true });
+      carousel.addEventListener('touchend', e => {
+        const diff = startX - e.changedTouches[0].clientX;
+        if (Math.abs(diff) > 50) goToSlide(currentIndex + (diff > 0 ? 1 : -1));
+      }, { passive: true });
     }
 
-    function updateStats() {
-      document.getElementById('statTotal').textContent = allMedia.length;
-      document.getElementById('statFoto').textContent = allMedia.filter(item => item.filetype !== 'video').length;
-      document.getElementById('statVideo').textContent = allMedia.filter(item => item.filetype === 'video').length;
-      document.getElementById('statUnit').textContent = new Set(allMedia.map(item => item.unit).filter(Boolean)).size;
+    // ============ ACTION LISTENERS ============
+    function attachActionListeners() {
+      // Like button
+      document.querySelectorAll('.like-btn').forEach(btn => {
+        btn.onclick = async () => {
+          const postId = btn.dataset.postId;
+          const countEl = btn.querySelector('.count');
+          const currentCount = parseCount(countEl.textContent);
+          const isLiked = btn.classList.toggle('liked');
+
+          // Optimistic update
+          countEl.textContent = formatCount(isLiked ? currentCount + 1 : Math.max(0, currentCount - 1));
+
+          try {
+            await apiRequest(`/media/${postId}/like`, { method: isLiked ? 'POST' : 'DELETE' });
+          } catch (e) {
+            // Revert on error
+            btn.classList.toggle('liked');
+            countEl.textContent = formatCount(currentCount);
+            showToast('error', 'Gagal', 'Tidak bisa menyukai post');
+          }
+        };
+      });
+
+      // Comment button
+      document.querySelectorAll('.comment-btn').forEach(btn => {
+        btn.onclick = () => {
+          const postId = btn.dataset.postId;
+          showToast('info', 'Fitur komen', 'Fitur komentar akan segera hadir!');
+        };
+      });
+
+      // Share button
+      document.querySelectorAll('.share-btn').forEach(btn => {
+        btn.onclick = () => {
+          currentSharePost = btn.dataset.postId;
+          openModal('shareModal');
+        };
+      });
+
+      // Save button
+      document.querySelectorAll('.save-btn').forEach(btn => {
+        btn.onclick = () => {
+          btn.classList.toggle('saved');
+          showToast('success', 'Tersimpan', 'Post disimpan ke koleksi Anda');
+        };
+      });
+
+      // View comments
+      document.querySelectorAll('[data-action="view-comments"]').forEach(btn => {
+        btn.onclick = () => showToast('info', 'Fitur komen', 'Fitur komentar akan segera hadir!');
+      });
     }
 
+    function parseCount(str) {
+      if (!str) return 0;
+      if (str.endsWith('K')) return parseFloat(str) * 1000;
+      if (str.endsWith('M')) return parseFloat(str) * 1000000;
+      return parseInt(str) || 0;
+    }
+
+    // ============ SHARE FUNCTIONS ============
+    async function handleShare(type) {
+      if (!currentSharePost) return;
+
+      const post = allMedia.find(m => m.batch_id === currentSharePost || m.id === currentSharePost);
+      if (!post) return;
+
+      const first = post[0] || post;
+      const shareUrl = `${window.location.origin}/public.html?post=${currentSharePost}`;
+      const shareTitle = first.keterangan || first.filename || 'Dokumentasi PERSAWI 2026';
+      const shareText = `${shareTitle}\n\nDari ${first.unit} - ${first.uploader}\n\n#Lembaga #PERSAWI2026`;
+      const shareImage = safeUrl(first.drive_url);
+
+      try {
+        switch (type) {
+          case 'whatsapp':
+            window.open(`https://wa.me/?text=${encodeURIComponent(shareText + '\n\n' + shareUrl)}`, '_blank');
+            break;
+          case 'copy':
+            await navigator.clipboard.writeText(shareUrl);
+            showToast('success', 'Link disalin', 'Link post sudah disalin ke clipboard');
+            break;
+          case 'native':
+            if (navigator.share) {
+              await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
+            } else {
+              await navigator.clipboard.writeText(shareUrl);
+              showToast('success', 'Link disalin', 'Browser tidak mendukung share native, link disalin');
+            }
+            break;
+          case 'instagram':
+            // For Instagram, we'd typically need to generate an image
+            // For now, copy text and guide user
+            await navigator.clipboard.writeText(shareText + '\n\n' + shareUrl);
+            showToast('info', 'Teks disalin', 'Buka Instagram Story, pilih "Teks", lalu tempel');
+            break;
+        }
+        closeModal('shareModal');
+      } catch (e) {
+        showToast('error', 'Gagal', 'Tidak bisa membagikan');
+      }
+    }
+
+    // ============ FILE UPLOAD HANDLING ============
+    function setupFileUpload() {
+      const area = document.getElementById('fileUploadArea');
+      const input = document.getElementById('fileInput');
+      const previews = document.getElementById('filePreviews');
+
+      ['dragenter', 'dragover'].forEach(evt => {
+        area.addEventListener(evt, e => { e.preventDefault(); area.classList.add('drag-over'); });
+      });
+      ['dragleave', 'drop'].forEach(evt => {
+        area.addEventListener(evt, e => { e.preventDefault(); area.classList.remove('drag-over'); });
+      });
+
+      area.addEventListener('drop', e => {
+        const files = Array.from(e.dataTransfer.files);
+        addFiles(files);
+      });
+
+      input.addEventListener('change', e => {
+        addFiles(Array.from(e.target.files));
+        e.target.value = '';
+      });
+
+      function addFiles(files) {
+        const validFiles = files.filter(f => {
+          const isValid = f.type.startsWith('image/') || f.type.startsWith('video/');
+          if (!isValid) showToast('error', 'File tidak valid', `${f.name} bukan gambar/video`);
+          return isValid;
+        }).filter(f => {
+          if (f.size > 5 * 1024 * 1024 * 1024) {
+            showToast('error', 'File terlalu besar', `${f.name} melebihi 5GB`);
+            return false;
+          }
+          return true;
+        });
+
+        validFiles.forEach(file => {
+          if (selectedFiles.length >= 10) {
+            showToast('warning', 'Batas file', 'Maksimal 10 file per upload');
+            return;
+          }
+          selectedFiles.push(file);
+        });
+        renderFilePreviews();
+      }
+
+      function renderFilePreviews() {
+        previews.innerHTML = selectedFiles.map((file, index) => {
+          const isVideo = file.type.startsWith('video/');
+          const url = URL.createObjectURL(file);
+          return `
+            <div class="file-preview" data-index="${index}">
+              ${isVideo
+                ? `<video src="${url}" muted playsinline></video>`
+                : `<img src="${url}" alt="${escapeHtml(file.name)}">`
+              }
+              <button type="button" class="remove" onclick="removeFile(${index})" aria-label="Hapus file">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      window.removeFile = (index) => {
+        URL.revokeObjectURL(selectedFiles[index]?.previewUrl);
+        selectedFiles.splice(index, 1);
+        renderFilePreviews();
+      };
+    }
+
+    // ============ UPLOAD SUBMIT ============
+    async function handleUpload(e) {
+      e.preventDefault();
+
+      const unit = document.getElementById('uploadUnit').value;
+      const uploader = document.getElementById('uploadUploader').value.trim();
+      const kategori = document.getElementById('uploadKategori').value;
+      const keterangan = document.getElementById('uploadKeterangan').value.trim();
+
+      if (!unit) return showToast('error', 'Error', 'Unit tidak ditemukan');
+      if (!uploader) return showToast('error', 'Error', 'Nama petugas wajib diisi');
+      if (!kategori) return showToast('error', 'Error', 'Kategori wajib dipilih');
+      if (!keterangan) return showToast('error', 'Error', 'Keterangan wajib diisi');
+      if (selectedFiles.length === 0) return showToast('error', 'Error', 'Pilih minimal 1 file');
+
+      const btn = document.getElementById('btnUpload');
+      btn.disabled = true;
+      btn.innerHTML = `<svg class="animate-spin" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"/><path stroke-linecap="round" d="M12 2a10 10 0 0 1 10 10"/></svg> Mengunggah...`;
+
+      try {
+        const formData = new FormData();
+        formData.append('unit', unit);
+        formData.append('uploader', uploader);
+        formData.append('kategori', kategori);
+        formData.append('keterangan', keterangan);
+        selectedFiles.forEach(f => formData.append('files', f));
+
+        const res = await fetch('/api/media/upload', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + getStoredToken() },
+          body: formData
+        });
+
+        const result = await res.json();
+
+        if (result.status === 'success') {
+          showToast('success', 'Berhasil!', `${result.data?.length || selectedFiles.length} file terunggah`);
+          closeModal('uploadModal');
+          resetUploadForm();
+          loadMedia();
+        } else {
+          throw new Error(result.message || 'Upload gagal');
+        }
+      } catch (err) {
+        showToast('error', 'Upload Gagal', err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>Unggah</span>`;
+      }
+    }
+
+    function resetUploadForm() {
+      selectedFiles = [];
+      document.getElementById('uploadForm').reset();
+      document.getElementById('filePreviews').innerHTML = '';
+    }
+
+    // ============ LOAD MEDIA ============
     async function loadMedia() {
-      const gallery = document.getElementById('gallery');
-      const empty = document.getElementById('emptyState');
-      empty.classList.add('hidden');
-      gallery.innerHTML = '<div class="col-span-full text-center py-16 text-slate-500 text-sm">Memuat galeri...</div>';
+      const container = document.getElementById('feedContainer');
+      container.innerHTML = renderSkeleton(4);
 
       try {
         const result = await apiGet('media');
         if (result.status !== 'success') throw new Error(result.message || 'Gagal memuat data');
         allMedia = Array.isArray(result.data) ? result.data : [];
-        updateStats();
-        populateFilters();
-        renderGallery();
+        renderFeed();
       } catch (err) {
-        gallery.innerHTML = '<div class="col-span-full text-center py-16 text-red-400 text-sm">Gagal memuat galeri. Coba refresh beberapa saat lagi.</div>';
+        container.innerHTML = '';
+        document.getElementById('emptyState').classList.remove('hidden');
+        showToast('error', 'Gagal Memuat', 'Coba refresh beberapa saat lagi');
       }
     }
 
-    function openAlbum(albumId, index) {
-      const album = getAlbums().find(function (entry) { return entry.id === albumId; });
-      if (!album || album.items.length === 0) return;
+    // ============ INIT ============
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Load config
+      const cfg = await loadSiteConfig();
+      const eventName = cfg.EVENT_NAME || 'PERSAWI 2026';
+      document.getElementById('eventBadge').textContent = eventName;
+      document.title = `Galeri ${eventName}`;
 
-      const safeIndex = Math.max(0, Math.min(index || 0, album.items.length - 1));
-      currentAlbum = { id: album.id, items: album.items, index: safeIndex };
-      renderLightbox();
-
-      const lightbox = document.getElementById('lightbox');
-      lightbox.classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
-    }
-
-    function renderLightbox() {
-      const items = currentAlbum.items;
-      if (!items.length) return;
-
-      const index = currentAlbum.index;
-      const item = items[index];
-      const title = document.getElementById('lightboxTitle');
-      const meta = document.getElementById('lightboxMeta');
-      const content = document.getElementById('lightboxContent');
-      const thumbs = document.getElementById('lightboxThumbs');
-      const counter = document.getElementById('lightboxCounter');
-
-      title.textContent = item.keterangan || item.filename || 'Dokumentasi';
-      meta.textContent = [item.unit, item.uploader, item.timestamp].filter(Boolean).join(' • ');
-
-      const mediaUrl = safeUrl(item.drive_url);
-      const hasMedia = mediaUrl && mediaUrl !== '#';
-
-      if (!hasMedia) {
-        content.innerHTML = `<div class="flex items-center justify-center h-[70vh] bg-slate-800 text-slate-500 rounded-lg">
-          ${item.filetype === 'video' ? '📹 Video tidak tersedia' : '🖼️ Gambar tidak tersedia'}
-        </div>`;
-      } else if (item.filetype === 'video') {
-        content.innerHTML = `<video src="${escapeHtml(mediaUrl)}" controls autoplay playsinline class="w-full max-h-[70vh] rounded-lg bg-black"></video>`;
-      } else {
-        content.innerHTML = `<img src="${escapeHtml(mediaUrl)}" alt="${escapeHtml(title.textContent)}" class="max-w-full max-h-[70vh] object-contain rounded-lg">`;
+      // Update OG tags
+      const ogImage = cfg.OG_IMAGE || '';
+      if (ogImage) {
+        document.getElementById('ogImage').content = ogImage;
+        document.getElementById('twitterImage').content = ogImage;
       }
 
-      counter.textContent = items.length > 1 ? `${index + 1} / ${items.length}` : '';
-      const prev = document.querySelector('[data-lightbox-prev]');
-      const next = document.querySelector('[data-lightbox-next]');
-      if (prev) prev.style.visibility = items.length > 1 ? 'visible' : 'hidden';
-      if (next) next.style.visibility = items.length > 1 ? 'visible' : 'hidden';
+      // Check auth
+      const session = getStoredUser();
+      const token = getStoredToken();
+      const fab = document.getElementById('fabUpload');
 
-      thumbs.innerHTML = items.map(function (entry, i) {
-        const active = i === index ? 'ring-2 ring-emerald-400' : 'opacity-60 hover:opacity-100';
-        return `<button type="button" data-thumb="${i}" class="shrink-0 w-16 h-16 rounded-lg overflow-hidden bg-slate-800 ${active}">${previewHtml(entry, 200, 'w-full h-full object-cover')}</button>`;
-      }).join('');
-    }
-
-    function moveLightbox(step) {
-      if (currentAlbum.items.length < 2) return;
-      const total = currentAlbum.items.length;
-      currentAlbum.index = (currentAlbum.index + step + total) % total;
-      renderLightbox();
-    }
-
-    function closeLightbox() {
-      const lightbox = document.getElementById('lightbox');
-      lightbox.classList.add('hidden');
-      document.getElementById('lightboxContent').innerHTML = '';
-      document.getElementById('lightboxThumbs').innerHTML = '';
-      document.body.style.overflow = '';
-      currentAlbum = { id: '', items: [], index: 0 };
-    }
-
-    document.getElementById('gallery').addEventListener('click', function (event) {
-      const trigger = event.target.closest('[data-album]');
-      if (trigger) openAlbum(trigger.getAttribute('data-album'), 0);
-    });
-
-    document.getElementById('lightbox').addEventListener('click', function (event) {
-      if (event.target === this || event.target.closest('[data-close-lightbox]')) {
-        closeLightbox();
-        return;
+      if (session && token) {
+        fab.classList.remove('hidden');
+        document.getElementById('uploadUnit').value = session.unit || '';
+        document.getElementById('uploadUploader').value = session.nama || '';
       }
 
-      const thumb = event.target.closest('[data-thumb]');
-      if (thumb) {
-        currentAlbum.index = parseInt(thumb.getAttribute('data-thumb'), 10) || 0;
-        renderLightbox();
-        return;
-      }
+      // Event listeners
+      document.getElementById('refreshBtn').onclick = loadMedia;
+      document.getElementById('fabUpload').onclick = () => openModal('uploadModal');
+      document.getElementById('modalClose').onclick = () => closeModal('uploadModal');
+      document.getElementById('modalCancel').onclick = () => { closeModal('uploadModal'); resetUploadForm(); };
+      document.getElementById('uploadForm').onsubmit = handleUpload;
+      document.getElementById('shareClose').onclick = () => closeModal('shareModal');
+      document.querySelectorAll('.share-option-btn').forEach(btn => {
+        btn.onclick = () => handleShare(btn.dataset.share);
+      });
 
-      if (event.target.closest('[data-lightbox-prev]')) moveLightbox(-1);
-      if (event.target.closest('[data-lightbox-next]')) moveLightbox(1);
+      // Close modal on overlay click
+      document.querySelectorAll('.modal-overlay').forEach(overlay => {
+        overlay.onclick = e => { if (e.target === overlay) closeModal(overlay.id); };
+      });
+
+      // ESC to close modals
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          document.querySelectorAll('.modal-overlay.open').forEach(m => closeModal(m.id));
+        }
+      });
+
+      setupFileUpload();
+      loadMedia();
     });
-
-    document.addEventListener('keydown', function (event) {
-      const lightbox = document.getElementById('lightbox');
-      if (lightbox.classList.contains('hidden')) return;
-      if (event.key === 'Escape') closeLightbox();
-      if (event.key === 'ArrowLeft') moveLightbox(-1);
-      if (event.key === 'ArrowRight') moveLightbox(1);
-    });
-
-    ['filterUnit', 'filterKategori'].forEach(function (id) {
-      document.getElementById(id).addEventListener('change', renderGallery);
-    });
-    document.getElementById('searchInput').addEventListener('input', renderGallery);
-
-    const session = getStoredUser();
-    if (session && getStoredToken()) {
-      const link = document.getElementById('sessionLink');
-      link.textContent = 'Dashboard';
-      link.href = session.role === 'admin' ? 'admin.html' : 'media.html';
-    }
-
-    loadSiteConfig().then(function (cfg) {
-      const name = cfg.EVENT_NAME || 'PERSAWI 2026';
-      document.getElementById('eventName').textContent = 'Galeri ' + name;
-      document.getElementById('eventSubtitle').textContent = cfg.EVENT_SUBTITLE || '';
-      document.getElementById('eventSlogan').textContent = cfg.EVENT_SLOGAN || '';
-      document.getElementById('footerEvent').textContent = name;
-      document.title = 'Galeri Publik - ' + name;
-    });
-
-    loadMedia();
   </script>
 </body>
 </html>

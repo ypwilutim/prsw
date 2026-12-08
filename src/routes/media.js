@@ -45,9 +45,22 @@ router.get('/media', async (req, res) => {
     rundownRows.forEach(r => {
       rundownMap[r.id] = { judul: r.judul, tanggal: r.tanggal, jam: r.jam };
     });
+
+    // Get batch stats
+    const batchIds = [...new Set(rows.map(r => r.batch_id).filter(Boolean))];
+    let statsMap = {};
+    if (batchIds.length > 0) {
+      const placeholders = batchIds.map(() => '?').join(',');
+      const [statsRows] = await pool.execute(
+        `SELECT batch_id, likes, comments, views FROM album_stats WHERE batch_id IN (${placeholders})`,
+        batchIds
+      );
+      statsRows.forEach(s => { statsMap[s.batch_id] = s; });
+    }
     
     const data = rows.map(row => {
       const task = rundownMap[row.task_id] || {};
+      const stats = statsMap[row.batch_id] || { likes: 0, comments: 0, views: 0 };
       const driveUrl = row.drive_url || '';
       const isExternalUrl = driveUrl.startsWith('http://') || driveUrl.startsWith('https://');
       const fileUrl = driveUrl ? (isExternalUrl ? driveUrl : `${req.protocol}://${req.get('host')}${driveUrl}`) : '';
@@ -65,13 +78,78 @@ router.get('/media', async (req, res) => {
         task_id: row.task_id,
         batch_id: row.batch_id,
         task_judul: task.judul || '',
-        task_schedule: task.tanggal && task.jam ? `${task.tanggal} ${task.jam}` : ''
+        task_schedule: task.tanggal && task.jam ? `${task.tanggal} ${task.jam}` : '',
+        likes: stats.likes,
+        comments: stats.comments,
+        shares: stats.views
       };
     });
     
     res.json({ status: 'success', data });
   } catch (error) {
     console.error('Get media error:', error);
+    res.status(500).json({ status: 'error', message: error.message });
+  }
+});
+
+// Like/Unlike media (by batch_id)
+router.post('/media/:batchId/like', async (req, res) => {
+  try {
+    const { batchId } = req.params;
+    const visitorId = req.headers['x-visitor-id'] || req.ip || 'anon';
+
+    // Check if already liked
+    const [existing] = await pool.execute(
+      'SELECT 1 FROM likes WHERE batch_id = ? AND visitor_id = ?',
+      [batchId, visitorId]
+    );
+
+    if (existing.length > 0) {
+      // Unlike
+      await pool.execute('DELETE FROM likes WHERE batch_id = ? AND visitor_id = ?', [batchId, visitorId]);
+      await pool.execute(
+        'UPDATE album_stats SET likes = GREATEST(likes - 1, 0) WHERE batch_id = ?',
+        [batchId]
+      );
+      return res.json({ status: 'success', liked: false });
+    }
+
+    // Like
+    await pool.execute(
+      'INSERT INTO likes (batch_id, visitor_id) VALUES (?, ?)',
+      [batchId, visitorId]
+    );
+    await pool.execute(
+      'INSERT INTO album_stats (batch_id, likes) VALUES (?, 1) ON DUPLICATE KEY UPDATE likes = likes + 1',
+      [batchId]
+    );
+
+    res.json({ status: 'success', liked: true });
+  } catch (error) {
+    console.error('Like error:', error);
+    res.status(500).json({ status: 'error', message: error.message });
+  }
+});
+
+// Get like status and count
+router.get('/media/:batchId/like', async (req, res) => {
+  try {
+    const { batchId } = req.params;
+    const visitorId = req.headers['x-visitor-id'] || req.ip || 'anon';
+
+    const [[stats]] = await pool.execute(
+      'SELECT likes FROM album_stats WHERE batch_id = ?',
+      [batchId]
+    );
+
+    const [[liked]] = await pool.execute(
+      'SELECT 1 FROM likes WHERE batch_id = ? AND visitor_id = ?',
+      [batchId, visitorId]
+    );
+
+    res.json({ status: 'success', likes: stats?.likes || 0, liked: !!liked });
+  } catch (error) {
+    console.error('Get like error:', error);
     res.status(500).json({ status: 'error', message: error.message });
   }
 });
