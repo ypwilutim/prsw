@@ -137,10 +137,15 @@ async function apiGetConfig() {
 
   // Legacy compatibility - keep old functions but map to new ones
   async function apiGet(action, params) {
+    // Parse action and query string (e.g., 'media?limit=30&cursor=xxx')
+    const [baseAction, queryString] = action.split('?');
+    const queryParams = queryString ? Object.fromEntries(new URLSearchParams(queryString)) : {};
+    const mergedParams = { ...params, ...queryParams };
+
     // Map old actions to new endpoints
     const actionMap = {
-      'media': () => apiGetMedia(params),
-      'getMedia': () => apiGetMedia(params),
+      'media': () => apiGetMedia(mergedParams),
+      'getMedia': () => apiGetMedia(mergedParams),
       'getRundown': () => apiGetRundown(),
       'rundown': () => apiGetRundown(),
       'verifySession': () => apiVerifySession(),
@@ -153,12 +158,12 @@ async function apiGetConfig() {
       'getConfig': () => apiGetConfig(),
       'getSekolah': () => apiGetSekolah(),
       'getCompetitions': () => apiGetCompetitions(),
-      'getRegistrations': () => apiGetRegistrations(params),
+      'getRegistrations': () => apiGetRegistrations(mergedParams),
       'ping': () => apiRequest('/ping', { method: 'GET' })
     };
     
-    if (actionMap[action]) return actionMap[action]();
-    throw new Error('Unknown action: ' + action);
+    if (actionMap[baseAction]) return actionMap[baseAction]();
+    throw new Error('Unknown action: ' + baseAction);
   }
 
 async function apiGetCompetitions() {
