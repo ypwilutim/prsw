@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+  mariadb:
+    image: mariadb:11.4
+    container_name: persawi-db
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: persawi_media
+      MARIADB_USER: persawi_user
+      MARIADB_PASSWORD: persawi_pass_2026
+      MARIADB_ROOT_PASSWORD: root_password_2026
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    ports:
+      - "3307:3306"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - persawi-network
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: persawi-app
+    restart: unless-stopped
+    environment:
+      DB_HOST: mariadb
+      DB_PORT: 3306
+      DB_NAME: persawi_media
+      DB_USER: persawi_user
+      DB_PASSWORD: persawi_pass_2026
+      JWT_SECRET: persawi_2026_super_secret_key_change_in_production
+      JWT_EXPIRES_IN: 12h
+      UPLOAD_DIR: /app/uploads
+      MAX_FILE_SIZE: 5242880000
+      NODE_ENV: production
+      PORT: 3000
+    volumes:
+      - ./uploads:/app/uploads
+    ports:
+      - "3000:3000"
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    networks:
+      - persawi-network
+
+volumes:
+  mariadb_data:
+
+networks:
+  persawi-network:
+    driver: bridge

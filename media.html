@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Media Sekolah</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="config.js?v=20261112"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <nav class="bg-emerald-800 text-white px-6 py-4 shadow">
+    <div class="max-w-6xl mx-auto flex justify-between items-center">
+      <div>
+        <h1 class="font-bold text-lg" id="navTitle">Media Center</h1>
+        <p class="text-xs text-emerald-200" id="userInfo">Memuat profil...</p>
+      </div>
+      <div class="flex gap-3 items-center">
+        <a href="public.html" class="text-sm bg-emerald-700 hover:bg-emerald-600 px-3 py-1.5 rounded-lg">Galeri Publik</a>
+        <button onclick="logout()" class="text-sm bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded-lg">Keluar</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-6xl mx-auto p-6 space-y-6">
+
+    <section class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+      <div class="flex flex-wrap justify-between items-end gap-3">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Progress Tugas Saya</p>
+          <div class="flex items-end gap-2 mt-1">
+            <p class="text-3xl font-bold text-emerald-600" id="myPercent">0%</p>
+            <p class="text-sm text-slate-500 mb-1" id="myDetail">0/0 tugas selesai</p>
+          </div>
+        </div>
+        <button onclick="loadMyProgress()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-md">Refresh</button>
+      </div>
+      <div class="h-2.5 bg-slate-100 rounded-full overflow-hidden mt-4">
+        <div id="myProgressBar" class="h-full bg-emerald-500 transition-all" style="width: 0%"></div>
+      </div>
+      <p class="text-xs text-slate-500 mt-2" id="nextTask">Memuat tugas...</p>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+      <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-sm border border-slate-200 h-fit">
+        <h2 class="font-bold text-lg text-slate-900 mb-4 border-b pb-2">Upload Dokumentasi</h2>
+        <form id="uploadForm" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Unit / Kontingen</label>
+            <input type="text" id="unit" readonly class="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-lg text-sm font-medium text-slate-700">
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Nama Petugas Media</label>
+            <input type="text" id="uploader" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Tugas / Momen</label>
+            <select id="taskSelect" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+              <option value="">Dokumentasi Umum / Candid</option>
+            </select>
+            <p class="text-[11px] text-slate-500 mt-1">Pilih tugas agar otomatis ditandai selesai setelah upload.</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Keterangan Singkat</label>
+            <input type="text" id="keterangan" placeholder="Contoh: Suasana pembukaan di lapangan utama" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1" id="fileLabel">Pilih Foto / Video (bisa banyak file)</label>
+            <input type="file" id="fileInput" accept="image/*,video/*" multiple required class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
+            <p class="text-[11px] text-slate-500 mt-1" id="fileHint">Maksimal 5GB per file. Tidak ada batas total upload.</p>
+            <div id="uploadProgressWrap" class="hidden mt-3">
+              <div class="flex justify-between text-[11px] text-slate-500 mb-1">
+                <span id="uploadStatus">Menyiapkan...</span>
+                <span id="uploadPercent">0%</span>
+              </div>
+              <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div id="uploadProgressBar" class="h-full bg-emerald-500 transition-all" style="width: 0%"></div>
+              </div>
+              <div id="uploadFileList" class="mt-2 space-y-1 max-h-40 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+
+          <button type="submit" id="btnUpload" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg transition shadow">
+            Unggah Dokumentasi
+          </button>
+        </form>
+
+        <div class="mt-6 pt-4 border-t border-slate-200">
+          <h3 class="font-bold text-sm text-slate-900">Ubah Password</h3>
+          <p class="text-[11px] text-slate-500 mt-1">Password default: <span class="font-mono">persawi2026</span>. Minimal 6 karakter.</p>
+          <form id="passwordForm" class="space-y-3 mt-3">
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Password Lama</label>
+              <input type="password" id="oldPassword" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" placeholder="Password saat ini">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Password Baru</label>
+              <input type="password" id="newPassword" required minlength="6" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" placeholder="Minimal 6 karakter">
+            </div>
+            <button type="submit" id="btnChangePassword" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2 rounded-lg text-sm">
+              Ubah Password
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+        <div class="flex justify-between items-center mb-4 border-b pb-2">
+          <div>
+            <h2 class="font-bold text-lg text-slate-900">Daftar Tugas Media</h2>
+            <p class="text-xs text-slate-500 mt-1">Rundown dari koordinator. Selesaikan dengan mengunggah dokumentasi.</p>
+          </div>
+          <button onclick="loadMyProgress()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1 rounded-md">Refresh</button>
+        </div>
+
+        <div id="taskList" class="space-y-3 max-h-[520px] overflow-y-auto pr-1">
+          <p class="text-sm text-slate-500 text-center py-8">Memuat tugas...</p>
+        </div>
+      </div>
+
+    </div>
+
+    <section class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+      <div class="flex justify-between items-center mb-4 border-b pb-2">
+        <h2 class="font-bold text-lg text-slate-900">Riwayat Unggahan Unit Anda</h2>
+        <button onclick="loadMyMedia()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1 rounded-md">Refresh Data</button>
+      </div>
+
+      <div id="mediaList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <p class="text-sm text-slate-500 col-span-full text-center py-8">Memuat data...</p>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const user = getStoredUser();
+    if (!user || user.role !== 'media' || !getStoredToken()) {
+      window.location.href = 'login.html';
+    }
+
+    let maxFileMB = 25;
+    let uploadQueue = [];
+    let myTasks = [];
+    let mySummary = { total: 0, completed: 0, percent: 0 };
+
+    function logout() {
+      clearSession();
+      window.location.href = 'login.html';
+    }
+
+    function requireSession() {
+      const current = getStoredUser();
+      if (!current || !getStoredToken()) {
+        clearSession();
+        window.location.href = 'login.html';
+        return false;
+      }
+      return true;
+    }
+
+    loadSiteConfig().then(cfg => {
+      document.getElementById('navTitle').textContent = `Media Center ${cfg.EVENT_NAME}`;
+      maxFileMB = parseInt(cfg.MAX_FILE_MB) || 25;
+      document.getElementById('fileLabel').textContent = `Pilih Foto / Video (bisa banyak file • Maks ${maxFileMB}MB per file)`;
+      document.getElementById('fileHint').textContent = `Maksimal ${maxFileMB}MB per file. Tidak ada batas total upload.`;
+    });
+
+    document.getElementById('userInfo').textContent = `${user.unit} • ${user.nama} • @${user.username}`;
+    document.getElementById('unit').value = user.unit;
+    document.getElementById('uploader').value = user.nama;
+
+    async function loadMyProgress() {
+      if (!requireSession()) return;
+      const container = document.getElementById('taskList');
+      container.innerHTML = '<p class="text-sm text-slate-500 text-center py-8">Memuat tugas...</p>';
+
+      try {
+        const result = await apiGet('my-progress');
+        if (result.status !== 'success') throw new Error(result.message || 'Gagal memuat tugas');
+
+        myTasks = Array.isArray(result.data) ? result.data : [];
+        mySummary = result.summary || { total: 0, completed: 0, percent: 0 };
+
+        document.getElementById('myPercent').textContent = (mySummary.percent || 0) + '%';
+        document.getElementById('myDetail').textContent = `${mySummary.completed || 0}/${mySummary.total || 0} tugas selesai`;
+        document.getElementById('myProgressBar').style.width = (mySummary.percent || 0) + '%';
+
+        const next = myTasks.find(task => task.status !== 'Selesai' && !isTaskOverdue(task.tanggal, task.jam)) ||
+          myTasks.find(task => task.status !== 'Selesai');
+        document.getElementById('nextTask').textContent = next
+          ? `Tugas berikutnya: ${next.judul} • ${formatTanggalID(next.tanggal)} ${formatJam(next.jam)}`
+          : (myTasks.length ? 'Semua tugas selesai. Terima kasih!' : 'Belum ada rundown tugas dari koordinator.');
+
+        populateTaskSelect();
+        renderTasks();
+      } catch (e) {
+        container.innerHTML = `<p class="text-sm text-red-500 text-center py-8">${escapeHtml(e.message || 'Gagal memuat tugas')}</p>`;
+        if (/Sesi|Tidak diizinkan/.test(e.message || '')) requireSession();
+      }
+    }
+
+    function populateTaskSelect() {
+      const select = document.getElementById('taskSelect');
+      const current = select.value;
+
+      select.innerHTML = '<option value="">Dokumentasi Umum / Candid</option>' + myTasks.map(task => {
+        const mark = task.status === 'Selesai' ? '✓' : '○';
+        const label = `${mark} ${formatTanggalID(task.tanggal)} ${formatJam(task.jam)} - ${task.judul}`;
+        return `<option value="${escapeHtml(task.id)}">${escapeHtml(label)}</option>`;
+      }).join('');
+
+      if (myTasks.some(task => task.id === current)) {
+        select.value = current;
+      }
+    }
+
+    function renderTasks() {
+      const container = document.getElementById('taskList');
+
+      if (myTasks.length === 0) {
+        container.innerHTML = '<p class="text-sm text-slate-500 text-center py-8">Belum ada rundown tugas dari koordinator.</p>';
+        return;
+      }
+
+      container.innerHTML = myTasks.map(task => {
+        const done = task.status === 'Selesai';
+        const overdue = !done && isTaskOverdue(task.tanggal, task.jam);
+        const border = done ? 'border-emerald-200 bg-emerald-50' : (overdue ? 'border-red-200 bg-red-50' : 'border-slate-200 bg-white');
+
+        return `
+          <div class="border ${border} rounded-lg p-3 flex flex-col sm:flex-row gap-3">
+            <div class="sm:w-28 shrink-0">
+              <div class="text-xs font-bold text-slate-700">${escapeHtml(formatTanggalID(task.tanggal))}</div>
+              <div class="text-xs text-slate-500">${escapeHtml(formatJam(task.jam))}</div>
+              <div class="mt-2">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded ${done ? 'bg-emerald-100 text-emerald-700' : (overdue ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700')}">${done ? 'SELESAI' : (overdue ? 'TERLAMBAT' : 'BELUM')}</span>
+              </div>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <h3 class="font-semibold text-sm text-slate-800">${escapeHtml(task.judul)}</h3>
+                <button type="button" data-select-task="${escapeHtml(task.id)}" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded">${done ? 'Upload Ulang' : 'Pilih & Upload'}</button>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">${escapeHtml(task.kategori)}${task.lokasi ? ' • ' + escapeHtml(task.lokasi) : ''}</p>
+              ${task.keterangan ? `<p class="text-xs text-slate-600 mt-1">${escapeHtml(task.keterangan)}</p>` : ''}
+              ${task.completed_at ? `<p class="text-[11px] text-emerald-700 mt-1">Selesai: ${escapeHtml(task.completed_at)}</p>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('taskList').addEventListener('click', function (event) {
+      const button = event.target.closest('[data-select-task]');
+      if (!button) return;
+      const id = button.getAttribute('data-select-task');
+      const select = document.getElementById('taskSelect');
+      select.value = id;
+      document.getElementById('uploadForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('fileInput').focus();
+    });
+
+    document.getElementById('passwordForm').addEventListener('submit', async function (event) {
+      event.preventDefault();
+      if (!requireSession()) return;
+      const btn = document.getElementById('btnChangePassword');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      try {
+        const result = await apiPost({
+          action: 'change-password',
+          oldPassword: document.getElementById('oldPassword').value,
+          newPassword: document.getElementById('newPassword').value
+        });
+        if (result.status === 'success') {
+          alert(result.message || 'Password berhasil diubah.');
+          document.getElementById('passwordForm').reset();
+        } else {
+          alert(result.message || 'Gagal mengubah password');
+          if (/Sesi/.test(result.message || '')) requireSession();
+        }
+      } catch (err) {
+        alert('Terjadi kesalahan jaringan.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Ubah Password';
+      }
+    });
+
+    function renderUploadQueue(files) {
+      uploadQueue = files.map(function (file) { return { file: file, percent: 0 }; });
+      const list = document.getElementById('uploadFileList');
+      list.innerHTML = uploadQueue.map(function (item, index) {
+        return `
+          <div class="flex items-center gap-2 text-[11px]" id="uploadFile${index}">
+            <span class="w-3 text-center text-slate-400" data-icon>•</span>
+            <span class="flex-1 truncate text-slate-600" title="${escapeHtml(item.file.name)}">${escapeHtml(item.file.name)}</span>
+            <span class="w-16 text-right text-slate-500" data-pct>Menunggu</span>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('uploadProgressWrap').classList.remove('hidden');
+      updateOverallProgress('Menyiapkan...');
+    }
+
+    function updateOverallProgress(status) {
+      const total = uploadQueue.reduce(function (sum, item) { return sum + item.file.size; }, 0);
+      const done = uploadQueue.reduce(function (sum, item) { return sum + item.file.size * (item.percent / 100); }, 0);
+      const percent = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('uploadProgressBar').style.width = percent + '%';
+      document.getElementById('uploadPercent').textContent = percent + '%';
+      if (status) document.getElementById('uploadStatus').textContent = status;
+    }
+
+    function setFileProgress(index, percent, status) {
+      const item = uploadQueue[index];
+      if (!item) return;
+      item.percent = Math.max(0, Math.min(100, Math.round(percent)));
+      const row = document.getElementById('uploadFile' + index);
+      if (!row) return;
+      const pct = row.querySelector('[data-pct]');
+      const icon = row.querySelector('[data-icon]');
+      if (pct) {
+        if (status === 'Gagal') pct.textContent = 'Gagal';
+        else if (status === 'Selesai' || item.percent >= 100) pct.textContent = 'Selesai';
+        else if (status === 'Menunggu') pct.textContent = 'Menunggu';
+        else pct.textContent = item.percent + '%';
+      }
+      if (icon) {
+        if (status === 'Gagal') icon.textContent = '✕';
+        else if (status === 'Selesai' || item.percent >= 100) icon.textContent = '✓';
+        else icon.textContent = '•';
+      }
+      updateOverallProgress();
+    }
+
+    function resetUploadProgress() {
+      document.getElementById('uploadProgressWrap').classList.add('hidden');
+      document.getElementById('uploadFileList').innerHTML = '';
+      document.getElementById('uploadProgressBar').style.width = '0%';
+      document.getElementById('uploadPercent').textContent = '0%';
+      document.getElementById('uploadStatus').textContent = 'Menyiapkan...';
+      uploadQueue = [];
+    }
+
+    document.getElementById('fileInput').addEventListener('change', function () {
+      if (document.getElementById('btnUpload').disabled) return;
+      resetUploadProgress();
+    });
+
+    document.getElementById('uploadForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      if (!requireSession()) return;
+
+      const input = document.getElementById('fileInput');
+      const files = Array.from(input.files || []);
+      if (files.length === 0) return;
+
+      const maxBytes = 5 * 1024 * 1024 * 1024; // 5GB
+      const tooBig = files.find(function (file) { return file.size > maxBytes; });
+      if (tooBig) {
+        alert(`File "${tooBig.name}" terlalu besar (Maksimal 5GB). Silakan kompres terlebih dahulu.`);
+        return;
+      }
+
+      const btn = document.getElementById('btnUpload');
+      btn.disabled = true;
+      btn.textContent = 'Mengunggah... (Jangan tutup halaman)';
+
+      const taskId = document.getElementById('taskSelect').value;
+      const task = myTasks.find(function (item) { return item.id === taskId; });
+      const kategori = task ? task.kategori : 'Candid_Lainnya';
+      const uploader = document.getElementById('uploader').value;
+      const keterangan = document.getElementById('keterangan').value;
+
+      renderUploadQueue(files);
+
+      let success = 0;
+      let failed = 0;
+      let aborted = false;
+      let firstError = '';
+      const batchId = 'BATCH-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+
+        setFileProgress(i, 0, 'Menunggu');
+        updateOverallProgress(`Mengunggah ${i + 1}/${files.length}: ${file.name}`);
+
+        try {
+          const formData = new FormData();
+          formData.append('files', file);
+          formData.append('task_id', taskId || '');
+          formData.append('kategori', kategori);
+          formData.append('keterangan', keterangan);
+          formData.append('batch_id', batchId);
+          formData.append('uploader', uploader);
+
+          const token = getStoredToken();
+          const res = await fetch('/api/media/upload', {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + token },
+            body: formData
+          });
+
+          const result = await res.json();
+
+          if (result.status === 'success') {
+            setFileProgress(i, 100, 'Selesai');
+            success += 1;
+          } else {
+            throw new Error(result.message || 'Upload gagal');
+          }
+        } catch (err) {
+          failed += 1;
+          if (!firstError) firstError = err.message || 'Gagal mengunggah.';
+          setFileProgress(i, 0, 'Gagal');
+          const row = document.getElementById('uploadFile' + i);
+          if (row) row.setAttribute('title', err.message || 'Gagal mengunggah.');
+          if (/Sesi/.test(err.message || '')) {
+            requireSession();
+            aborted = true;
+            break;
+          }
+        }
+      }
+
+      updateOverallProgress(`Selesai: ${success} berhasil, ${failed} gagal.`);
+      btn.disabled = false;
+      btn.textContent = 'Unggah Dokumentasi';
+
+      if (success > 0) {
+        alert(`${success} file berhasil diunggah${task ? ' dan tugas ditandai selesai' : ''}.` + (failed ? ` ${failed} file gagal.` : ''));
+        document.getElementById('uploadForm').reset();
+        document.getElementById('unit').value = user.unit;
+        document.getElementById('uploader').value = user.nama;
+        loadMyProgress();
+        loadMyMedia();
+      } else {
+        alert('Semua file gagal diunggah. ' + (firstError || 'Periksa koneksi atau coba lagi.'));
+      }
+    });
+
+    async function loadMyMedia() {
+      const container = document.getElementById('mediaList');
+      container.innerHTML = '<p class="text-sm text-slate-500 col-span-full text-center py-8">Memuat data...</p>';
+
+      try {
+        const result = await apiGet('media', { unit: user.unit });
+        if (result.status !== 'success') throw new Error(result.message || 'Gagal memuat data');
+        const myFiles = Array.isArray(result.data) ? result.data : [];
+
+        if (myFiles.length === 0) {
+          container.innerHTML = '<p class="text-sm text-slate-500 col-span-full text-center py-8">Belum ada dokumentasi yang diunggah oleh unit Anda.</p>';
+          return;
+        }
+
+        container.innerHTML = myFiles.map(item => {
+          return `
+          <div class="border border-slate-200 rounded-lg p-3 bg-slate-50 flex flex-col justify-between">
+            <div>
+              <div class="flex justify-between items-start gap-2">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">${escapeHtml(item.task_judul || item.kategori)}</span>
+                <span class="flex gap-1">
+                  <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded ${item.filetype === 'video' ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800'}">${escapeHtml(item.filetype)}</span>
+                </span>
+              </div>
+              <p class="font-semibold text-sm mt-2 text-slate-800 break-all">${escapeHtml(item.filename)}</p>
+              <p class="text-xs text-slate-600 mt-1">${escapeHtml(item.keterangan)}</p>
+            </div>
+            <div class="mt-3 pt-2 border-t border-slate-200 flex justify-between items-center text-xs text-slate-500">
+              <span>Oleh: ${escapeHtml(item.uploader)}</span>
+              <a href="${escapeHtml(safeUrl(item.drive_url))}" target="_blank" rel="noopener" class="text-emerald-600 font-semibold hover:underline">Lihat File ↗</a>
+            </div>
+          </div>
+        `;
+        }).join('');
+      } catch (e) {
+        container.innerHTML = '<p class="text-sm text-red-500 col-span-full text-center py-8">Gagal memuat data.</p>';
+      }
+    }
+
+    loadMyProgress();
+    loadMyMedia();
+  </script>
+</body>
+</html>

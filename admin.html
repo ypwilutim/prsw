@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Koordinator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="config.js?v=20261112"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+
+  <nav class="bg-slate-900 text-white px-6 py-4 shadow">
+    <div class="max-w-7xl mx-auto flex justify-between items-center">
+      <div>
+        <span class="text-xs bg-amber-500 text-slate-900 font-bold px-2 py-0.5 rounded">KOORDINATOR MEDIA & HUMAS</span>
+        <h1 class="font-bold text-lg mt-1" id="adminTitle">Dashboard Pusat</h1>
+      </div>
+      <div class="flex gap-3">
+        <a href="public.html" class="text-sm bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-lg">Galeri Publik</a>
+        <button onclick="logout()" class="text-sm bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded-lg">Keluar</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-7xl mx-auto p-6 space-y-6">
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+        <p class="text-xs font-semibold text-slate-500 uppercase">Total File Masuk</p>
+        <p class="text-3xl font-bold text-slate-900 mt-1" id="statTotal">0</p>
+      </div>
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+        <p class="text-xs font-semibold text-slate-500 uppercase">Total Foto</p>
+        <p class="text-3xl font-bold text-blue-600 mt-1" id="statFoto">0</p>
+      </div>
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+        <p class="text-xs font-semibold text-slate-500 uppercase">Total Video</p>
+        <p class="text-3xl font-bold text-purple-600 mt-1" id="statVideo">0</p>
+      </div>
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+        <p class="text-xs font-semibold text-slate-500 uppercase">Progress Tugas Media</p>
+        <div class="flex items-end gap-2 mt-1">
+          <p class="text-3xl font-bold text-emerald-600" id="statTaskPercent">0%</p>
+          <p class="text-xs text-slate-500 mb-1" id="statTaskDetail">0/0 unit</p>
+        </div>
+      </div>
+    </div>
+
+    <section class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+      <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+        <div>
+          <h2 class="font-bold text-lg">Rundown Acara & Tugas Media</h2>
+          <p class="text-xs text-slate-500 mt-1">Setiap rundown menjadi tugas wajib untuk seluruh unit media.</p>
+        </div>
+        <button onclick="loadRundown()" class="text-sm bg-slate-900 text-white px-3 py-1.5 rounded-lg">Refresh</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <form id="rundownForm" class="space-y-3 text-sm">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium mb-1">Tanggal</label>
+              <input type="date" id="runDate" required class="w-full px-3 py-2 border rounded-lg">
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Jam</label>
+              <input type="time" id="runTime" required class="w-full px-3 py-2 border rounded-lg">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Judul Tugas / Momen</label>
+            <input type="text" id="runTitle" placeholder="Contoh: Pembukaan & Pelepasan Kontingen" required class="w-full px-3 py-2 border rounded-lg">
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Kategori</label>
+            <input type="text" id="runKategori" list="kategoriList" placeholder="Contoh: Kegiatan_Lomba" required class="w-full px-3 py-2 border rounded-lg">
+            <datalist id="kategoriList">
+              <option value="Persiapan_Latihan"></option>
+              <option value="Keberangkatan_Kedatangan"></option>
+              <option value="Mendirikan_Tenda"></option>
+              <option value="Makan_Bersama"></option>
+              <option value="Kegiatan_Lomba"></option>
+              <option value="Candid_Lainnya"></option>
+            </datalist>
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Lokasi</label>
+            <input type="text" id="runLokasi" placeholder="Contoh: Lapangan Utama" class="w-full px-3 py-2 border rounded-lg">
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Keterangan</label>
+            <textarea id="runKeterangan" rows="2" placeholder="Instruksi atau catatan untuk media" class="w-full px-3 py-2 border rounded-lg"></textarea>
+          </div>
+          <button type="submit" id="btnAddRundown" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-lg font-medium">
+            Tambah Rundown
+          </button>
+        </form>
+
+        <div class="lg:col-span-2">
+          <div class="overflow-x-auto border border-slate-200 rounded-lg">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-50 border-b text-xs uppercase text-slate-500">
+                  <th class="p-3">Jadwal</th>
+                  <th class="p-3">Tugas</th>
+                  <th class="p-3">Kategori</th>
+                  <th class="p-3">Progress Unit</th>
+                  <th class="p-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="rundownBody" class="divide-y">
+                <tr><td colspan="5" class="p-6 text-center text-slate-500">Memuat rundown...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+
+      <div class="lg:col-span-1 space-y-6">
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+          <h2 class="font-bold text-base mb-3 border-b pb-2">Tambah Akun Media Sekolah</h2>
+          <form id="addUserForm" class="space-y-3 text-sm">
+            <div>
+              <label class="block text-xs font-medium mb-1">Unit / Sekolah</label>
+              <input type="text" id="newUnit" placeholder="Contoh: SDIT Insan Rabbani Malili" required class="w-full px-3 py-2 border rounded-lg">
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Nama PJ Media</label>
+              <input type="text" id="newNama" placeholder="Nama lengkap" required class="w-full px-3 py-2 border rounded-lg">
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Username Login</label>
+              <input type="text" id="newUser" placeholder="contoh: media_malili" required class="w-full px-3 py-2 border rounded-lg">
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Password</label>
+              <input type="text" id="newPass" value="media2026" required class="w-full px-3 py-2 border rounded-lg">
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Nomor Telepon</label>
+              <input type="tel" id="newPhone" placeholder="08xxxxxxxxxx" class="w-full px-3 py-2 border rounded-lg">
+            </div>
+            <button type="submit" id="btnAddUser" class="w-full bg-slate-900 hover:bg-slate-800 text-white py-2 rounded-lg font-medium">
+              Simpan Akun Baru
+            </button>
+          </form>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+          <h2 class="font-bold text-base mb-3 border-b pb-2">Konfigurasi Sistem</h2>
+          <form id="configForm" class="space-y-3 text-sm">
+            <div>
+              <label class="block text-xs font-medium mb-1">Nama Event</label>
+              <input type="text" id="cfgEventName" required class="w-full px-3 py-2 border rounded-lg">
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Subtitle Event</label>
+              <input type="text" id="cfgEventSubtitle" class="w-full px-3 py-2 border rounded-lg">
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Slogan Event</label>
+              <input type="text" id="cfgEventSlogan" class="w-full px-3 py-2 border rounded-lg">
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Daftar Asal Sekolah (pisahkan koma)</label>
+              <textarea id="cfgSekolah" rows="2" class="w-full px-3 py-2 border rounded-lg" placeholder="SDIT A, SDIT B, SMP C"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Maksimal Ukuran Upload (MB)</label>
+              <input type="number" id="cfgMaxMb" min="1" max="5120" required class="w-full px-3 py-2 border rounded-lg">
+            </div>
+          <button type="submit" id="btnSaveConfig" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-lg font-medium">
+            Update Konfigurasi
+          </button>
+        </form>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+          <div class="flex justify-between items-center mb-3 border-b pb-2">
+            <h2 class="font-bold text-base">Akun Media Terdaftar</h2>
+            <button onclick="loadUsers()" class="text-xs bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded">Refresh</button>
+          </div>
+          <div id="userList" class="space-y-2 text-xs max-h-72 overflow-y-auto pr-1">
+            <p class="text-slate-500 text-center py-4">Memuat akun...</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-3 bg-white p-5 rounded-xl shadow-sm border border-slate-200 h-fit">
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+          <h2 class="font-bold text-lg">Daftar Seluruh File Dokumentasi</h2>
+          <div class="flex gap-2">
+            <select id="filterUnit" onchange="renderTable()" class="text-sm border rounded-lg px-3 py-1.5 bg-white">
+              <option value="ALL">Semua Unit Sekolah</option>
+            </select>
+            <button onclick="loadAllMedia()" class="text-sm bg-emerald-600 text-white px-3 py-1.5 rounded-lg">Refresh</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-50 border-b text-xs uppercase text-slate-500">
+                <th class="p-3">Waktu</th>
+                <th class="p-3">Unit & Pengunggah</th>
+                <th class="p-3">Kategori / Tugas</th>
+                <th class="p-3">File & Keterangan</th>
+                <th class="p-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody" class="divide-y">
+              <tr><td colspan="5" class="p-6 text-center text-slate-500">Memuat data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    const user = getStoredUser();
+    if (!user || user.role !== 'admin' || !getStoredToken()) {
+      window.location.href = 'login.html';
+    }
+
+    let allMedia = [];
+    let rundownTasks = [];
+    let taskProgress = [];
+
+    function logout() {
+      clearSession();
+      window.location.href = 'login.html';
+    }
+
+    function requireSession() {
+      const current = getStoredUser();
+      if (!current || !getStoredToken()) {
+        clearSession();
+        window.location.href = 'login.html';
+        return false;
+      }
+      return true;
+    }
+
+    document.getElementById('runDate').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('runTime').value = '08:00';
+
+    loadSiteConfig().then(cfg => {
+      document.getElementById('adminTitle').textContent = `Dashboard Pusat ${cfg.EVENT_NAME}`;
+      document.getElementById('cfgEventName').value = cfg.EVENT_NAME || '';
+      document.getElementById('cfgEventSubtitle').value = cfg.EVENT_SUBTITLE || '';
+      document.getElementById('cfgEventSlogan').value = cfg.EVENT_SLOGAN || '';
+      document.getElementById('cfgSekolah').value = cfg.SEKOLAH || '';
+      document.getElementById('cfgMaxMb').value = cfg.MAX_FILE_MB || '25';
+    });
+
+    async function loadAllMedia() {
+      try {
+        const result = await apiGet('media');
+        if (result.status !== 'success') throw new Error(result.message || 'Gagal memuat data');
+        allMedia = Array.isArray(result.data) ? result.data : [];
+
+        document.getElementById('statTotal').textContent = allMedia.length;
+        document.getElementById('statFoto').textContent = allMedia.filter(m => m.filetype === 'image').length;
+        document.getElementById('statVideo').textContent = allMedia.filter(m => m.filetype === 'video').length;
+
+        const units = [...new Set(allMedia.map(m => m.unit))];
+        const select = document.getElementById('filterUnit');
+        select.innerHTML = '<option value="ALL">Semua Unit Sekolah</option>' +
+          units.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
+
+        renderTable();
+      } catch (e) {
+        alert('Gagal memuat data dari server');
+      }
+    }
+
+    function renderTable() {
+      const filter = document.getElementById('filterUnit').value;
+      const filtered = filter === 'ALL' ? allMedia : allMedia.filter(m => m.unit === filter);
+      const tbody = document.getElementById('tableBody');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-slate-500">Tidak ada data.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => {
+        return `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3 text-xs text-slate-500 whitespace-nowrap">${escapeHtml(item.timestamp)}</td>
+          <td class="p-3">
+            <div class="font-semibold text-slate-800">${escapeHtml(item.unit)}</div>
+            <div class="text-xs text-slate-500">Oleh: ${escapeHtml(item.uploader)}</div>
+          </td>
+          <td class="p-3">
+            <span class="text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-medium">${escapeHtml(item.kategori)}</span>
+            ${item.task_judul ? `<div class="text-xs text-slate-500 mt-1">${escapeHtml(item.task_judul)}</div>` : ''}
+          </td>
+          <td class="p-3">
+            <div class="flex items-center gap-2">
+              <span class="font-medium text-slate-800 break-all">${escapeHtml(item.filename)}</span>
+            </div>
+            <div class="text-xs text-slate-500">${escapeHtml(item.keterangan)}</div>
+          </td>
+          <td class="p-3 text-right whitespace-nowrap space-x-2">
+            <a href="${escapeHtml(safeUrl(item.drive_url))}" target="_blank" rel="noopener" class="text-xs bg-blue-600 text-white px-2.5 py-1.5 rounded hover:bg-blue-700">Buka File</a>
+            <button type="button" data-delete-id="${escapeHtml(item.id)}" class="text-xs bg-red-100 text-red-700 px-2.5 py-1.5 rounded hover:bg-red-200">Hapus</button>
+          </td>
+        </tr>
+      `;
+      }).join('');
+    }
+
+    async function loadUsers() {
+      if (!requireSession()) return;
+      const container = document.getElementById('userList');
+      try {
+        const result = await apiGet('users');
+        if (result.status !== 'success') throw new Error(result.message || 'Gagal memuat akun');
+        const mediaUsers = (result.users || []).filter(item => item.role === 'media');
+
+        if (mediaUsers.length === 0) {
+          container.innerHTML = '<p class="text-slate-500 text-center py-4">Belum ada akun media.</p>';
+          return;
+        }
+
+        container.innerHTML = mediaUsers.map(item => `
+          <div class="border border-slate-200 rounded-lg p-2 bg-slate-50">
+            <div class="font-semibold text-slate-800">${escapeHtml(item.nama || '-')}</div>
+            <div class="text-slate-500">${escapeHtml(item.unit || '-')}</div>
+            <div class="text-slate-500">@${escapeHtml(item.username || '-')} &bull; ${escapeHtml(item.telepon || '-')}</div>
+          </div>
+        `).join('');
+      } catch (e) {
+        container.innerHTML = '<p class="text-red-500 text-center py-4">Gagal memuat akun.</p>';
+      }
+    }
+
+    async function loadRundown() {
+      if (!requireSession()) return;
+      try {
+        const [rundownResult, progressResult] = await Promise.all([
+          apiGet('rundown'),
+          apiGet('task-progress')
+        ]);
+        if (rundownResult.status !== 'success') throw new Error(rundownResult.message || 'Gagal memuat rundown');
+        if (progressResult.status !== 'success') throw new Error(progressResult.message || 'Gagal memuat progress');
+
+        rundownTasks = Array.isArray(rundownResult.data) ? rundownResult.data : [];
+        taskProgress = Array.isArray(progressResult.data) ? progressResult.data : [];
+        const summary = progressResult.summary || {};
+
+        document.getElementById('statTaskPercent').textContent = (summary.percent || 0) + '%';
+        document.getElementById('statTaskDetail').textContent = `${summary.total_completed || 0}/${summary.total_assignments || 0} unit`;
+
+        renderRundown();
+      } catch (e) {
+        alert(e.message || 'Gagal memuat rundown');
+        if (/Sesi/.test(e.message || '')) requireSession();
+      }
+    }
+
+    function renderRundown() {
+      const tbody = document.getElementById('rundownBody');
+      const progressMap = {};
+      taskProgress.forEach(item => { progressMap[item.id] = item; });
+
+      if (rundownTasks.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-slate-500">Belum ada rundown. Tambahkan tugas pertama.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rundownTasks.map(task => {
+        const progress = progressMap[task.id] || { completed_units: 0, total_units: 0, percent: 0 };
+        return `
+          <tr class="hover:bg-slate-50 align-top">
+            <td class="p-3 whitespace-nowrap">
+              <div class="text-xs font-semibold text-slate-700">${escapeHtml(formatTanggalID(task.tanggal))}</div>
+              <div class="text-xs text-slate-500">${escapeHtml(formatJam(task.jam))}</div>
+            </td>
+            <td class="p-3">
+              <div class="font-semibold text-slate-800">${escapeHtml(task.judul)}</div>
+              ${task.lokasi ? `<div class="text-xs text-slate-500">${escapeHtml(task.lokasi)}</div>` : ''}
+              ${task.keterangan ? `<div class="text-xs text-slate-500 mt-1">${escapeHtml(task.keterangan)}</div>` : ''}
+            </td>
+            <td class="p-3">
+              <span class="text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-medium">${escapeHtml(task.kategori)}</span>
+            </td>
+            <td class="p-3 min-w-[150px]">
+              <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-500" style="width: ${progress.percent}%"></div>
+              </div>
+              <div class="text-xs text-slate-500 mt-1">${progress.completed_units}/${progress.total_units} unit &bull; ${progress.percent}%</div>
+            </td>
+            <td class="p-3 text-right">
+              <button type="button" data-rundown-id="${escapeHtml(task.id)}" class="text-xs bg-red-100 text-red-700 px-2.5 py-1.5 rounded hover:bg-red-200">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('rundownBody').addEventListener('click', function (event) {
+      const button = event.target.closest('[data-rundown-id]');
+      if (button) deleteRundown(button.getAttribute('data-rundown-id'));
+    });
+
+    async function deleteRundown(id) {
+      if (!confirm('Hapus rundown ini beserta seluruh progress tugasnya?')) return;
+      if (!requireSession()) return;
+      try {
+        const result = await apiPost({ action: 'delete', id: id, endpoint: 'rundown' });
+        if (result.status !== 'success') {
+          alert(result.message || 'Gagal menghapus rundown');
+          if (/Sesi/.test(result.message || '')) requireSession();
+          return;
+        }
+        loadRundown();
+      } catch (e) {
+        alert('Gagal menghapus rundown');
+      }
+    }
+
+    document.getElementById('tableBody').addEventListener('click', function (event) {
+      const button = event.target.closest('[data-delete-id]');
+      if (button) {
+        deleteItem(button.getAttribute('data-delete-id'));
+      }
+    });
+
+    async function deleteItem(id) {
+      if (!confirm('Hapus file ini secara permanen dari penyimpanan & database?')) return;
+      if (!requireSession()) return;
+      try {
+        const result = await apiPost({ action: 'delete', id: id, endpoint: 'media' });
+        if (result.status !== 'success') {
+          alert(result.message || 'Gagal menghapus');
+          if (/Sesi/.test(result.message || '')) requireSession();
+          return;
+        }
+        loadAllMedia();
+        loadRundown();
+      } catch (e) {
+        alert('Gagal menghapus');
+      }
+    }
+
+    document.getElementById('rundownForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!requireSession()) return;
+      const btn = document.getElementById('btnAddRundown');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      try {
+        const result = await apiPost({
+          action: 'create',
+          endpoint: 'rundown',
+          tanggal: document.getElementById('runDate').value,
+          jam: document.getElementById('runTime').value,
+          judul: document.getElementById('runTitle').value.trim(),
+          kategori: document.getElementById('runKategori').value.trim(),
+          lokasi: document.getElementById('runLokasi').value.trim(),
+          keterangan: document.getElementById('runKeterangan').value.trim()
+        });
+        if (result.status === 'success') {
+          document.getElementById('rundownForm').reset();
+          document.getElementById('runDate').value = new Date().toISOString().slice(0, 10);
+          loadRundown();
+        } else {
+          alert(result.message || 'Gagal menambah rundown');
+          if (/Sesi/.test(result.message || '')) requireSession();
+        }
+      } catch (e) {
+        alert('Gagal menambah rundown');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Tambah Rundown';
+      }
+    });
+
+    document.getElementById('addUserForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!requireSession()) return;
+      const btn = document.getElementById('btnAddUser');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      try {
+        const result = await apiPost({
+          action: 'create',
+          endpoint: 'users',
+          unit: document.getElementById('newUnit').value,
+          nama: document.getElementById('newNama').value,
+          username: document.getElementById('newUser').value,
+          password: document.getElementById('newPass').value,
+          telepon: document.getElementById('newPhone').value.trim(),
+          role: 'media'
+        });
+        if (result.status === 'success') {
+          alert('Akun media berhasil ditambahkan!');
+          document.getElementById('addUserForm').reset();
+          document.getElementById('newPass').value = 'media2026';
+          loadRundown();
+          loadUsers();
+        } else {
+          alert(result.message || 'Gagal menambah akun');
+          if (/Sesi/.test(result.message || '')) requireSession();
+        }
+      } catch (e) {
+        alert('Gagal menambah akun');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Akun Baru';
+      }
+    });
+
+    document.getElementById('configForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!requireSession()) return;
+      const btn = document.getElementById('btnSaveConfig');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      try {
+        const result = await apiPost({
+          action: 'update',
+          endpoint: 'config',
+          configs: {
+            EVENT_NAME: document.getElementById('cfgEventName').value.trim(),
+            EVENT_SUBTITLE: document.getElementById('cfgEventSubtitle').value.trim(),
+            EVENT_SLOGAN: document.getElementById('cfgEventSlogan').value.trim(),
+            SEKOLAH: document.getElementById('cfgSekolah').value.trim(),
+            MAX_FILE_MB: document.getElementById('cfgMaxMb').value.trim()
+          }
+        });
+        if (result.status === 'success') {
+          alert('Konfigurasi berhasil diperbarui!');
+        } else {
+          alert(result.message || 'Gagal memperbarui konfigurasi');
+          if (/Sesi/.test(result.message || '')) requireSession();
+        }
+      } catch (e) {
+        alert('Gagal memperbarui konfigurasi');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Update Konfigurasi';
+      }
+    });
+
+    loadAllMedia();
+    loadRundown();
+    loadUsers();
+  </script>
+</body>
+</html>
