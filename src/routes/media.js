@@ -49,7 +49,8 @@ router.get('/media', async (req, res) => {
     const data = rows.map(row => {
       const task = rundownMap[row.task_id] || {};
       const filePath = row.file_path || '';
-      const driveUrl = filePath ? `${req.protocol}://${req.get('host')}${filePath}` : '';
+      const isExternalUrl = filePath.startsWith('http://') || filePath.startsWith('https://');
+      const driveUrl = filePath ? (isExternalUrl ? filePath : `${req.protocol}://${req.get('host')}${filePath}`) : '';
       return {
         id: row.id,
         timestamp: row.timestamp,
