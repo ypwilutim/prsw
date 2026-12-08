@@ -148,6 +148,7 @@ async function apiGetConfig() {
       'my-progress': () => apiGetMyProgress(),
       'task-progress': () => apiGetTaskProgress(),
       'getTaskProgress': () => apiGetTaskProgress(),
+      'users': () => apiGetUsers(),
       'getUsers': () => apiGetUsers(),
       'getConfig': () => apiGetConfig(),
       'getSekolah': () => apiGetSekolah(),
