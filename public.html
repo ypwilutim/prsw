@@ -1062,6 +1062,40 @@
       return url && /^https?:\/\//i.test(url) ? url : '#';
     }
 
+    function getPrimaryMediaUrl(item) {
+      const r2Url = safeUrl(item.r2_url);
+      const localUrl = safeUrl(item.local_url);
+      const driveUrl = safeUrl(item.drive_url);
+      
+      if (r2Url !== '#') return { primary: r2Url, fallback: localUrl !== '#' ? localUrl : driveUrl, source: 'r2' };
+      if (localUrl !== '#') return { primary: localUrl, fallback: driveUrl, source: 'local' };
+      if (driveUrl !== '#') return { primary: driveUrl, fallback: null, source: 'drive' };
+      return { primary: '#', fallback: null, source: 'none' };
+    }
+
+    function handleMediaError(element) {
+      const fallback = element.dataset.fallback;
+      const source = element.dataset.source;
+      const hasFallbackTried = element.dataset.fallbackTried === 'true';
+      
+      if (fallback && !hasFallbackTried) {
+        console.log(`[Media Fallback] ${source} failed, trying fallback:`, fallback);
+        element.dataset.fallbackTried = 'true';
+        element.src = fallback;
+        if (element.tagName === 'VIDEO') {
+          element.load();
+        }
+        return;
+      }
+      
+      console.warn(`[Media Error] All sources failed for element:`, element);
+      element.style.display = 'none';
+      const placeholder = element.nextElementSibling;
+      if (placeholder && placeholder.classList.contains('flex')) {
+        placeholder.style.display = 'flex';
+      }
+    }
+
     function formatRelativeTime(dateString) {
       const date = new Date(dateString);
       if (isNaN(date.getTime())) return 'Waktu tidak valid';
@@ -1130,14 +1164,34 @@
       const first = items[0];
       const isVideo = first.filetype === 'video';
       const hasMultiple = items.length > 1;
-      const mediaUrl = safeUrl(first.drive_url);
-      const hasMedia = mediaUrl !== '#';
 
       const likes = first.likes || 0;
       const comments = first.comments || 0;
       const shares = first.shares || 0;
 
       const avatarColor = `hsl(${first.uploader.split('').reduce((a, c) => a + c.charCodeAt(0), 0) % 360}, 60%, 45%)`;
+
+      function renderMediaElement(item, idx) {
+        const { primary, fallback, source } = getPrimaryMediaUrl(item);
+        const hasMedia = primary !== '#';
+        const fallbackAttr = fallback ? ` data-fallback="${escapeHtml(fallback)}"` : '';
+        const sourceAttr = ` data-source="${source}"`;
+        const altText = escapeHtml(item.keterangan || item.filename || 'Dokumentasi');
+        
+        if (item.filetype === 'video') {
+          return `
+            <video src="${escapeHtml(primary)}" muted playsinline preload="none" data-lazy controls${!hasMedia ? ' style="display:none"' : ''}${fallbackAttr}${sourceAttr}
+              onerror="handleMediaError(this)"></video>
+            ${!hasMedia ? `<div class="flex items-center justify-center h-full w-full bg-slate-800 text-slate-500">📹 Video tidak tersedia</div>` : ''}
+          `;
+        } else {
+          return `
+            <img src="${escapeHtml(primary)}" alt="${altText}" loading="lazy"${!hasMedia ? ' style="display:none"' : ''}${fallbackAttr}${sourceAttr}
+              onerror="handleMediaError(this)">
+            ${!hasMedia ? `<div class="flex items-center justify-center h-full w-full bg-slate-800 text-slate-500">🖼️ Gambar tidak tersedia</div>` : ''}
+          `;
+        }
+      }
 
       return `
         <article class="post-card" style="animation-delay: ${index * 0.08}s" data-post-id="${escapeHtml(post.id)}">
@@ -1163,11 +1217,7 @@
               <div class="media-carousel" id="carousel-${escapeHtml(post.id)}">
                 ${items.map((item, i) => `
                   <div class="carousel-slide" data-index="${i}">
-                    ${item.filetype === 'video'
-                      ? `<video src="${escapeHtml(safeUrl(item.drive_url))}" muted playsinline preload="none" data-lazy controls ${!hasMedia ? 'style="display:none"' : ''}></video>`
-                      : `<img src="${escapeHtml(safeUrl(item.drive_url))}" alt="${escapeHtml(item.keterangan || item.filename || 'Dokumentasi')}" loading="lazy" ${!hasMedia ? 'style="display:none"' : ''}>`
-                    }
-                    ${!hasMedia ? `<div class="flex items-center justify-center h-full w-full bg-slate-800 text-slate-500">${item.filetype === 'video' ? '📹 Video tidak tersedia' : '🖼️ Gambar tidak tersedia'}</div>` : ''}
+                    ${renderMediaElement(item, i)}
                   </div>
                 `).join('')}
               </div>
@@ -1177,13 +1227,9 @@
               <button class="carousel-nav prev" aria-label="Sebelumnya"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><polyline points="15 18 9 12 15 6"/></svg></button>
               <button class="carousel-nav next" aria-label="Berikutnya"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><polyline points="9 18 15 12 9 6"/></svg></button>
             ` : `
-              ${isVideo
-                ? `<video src="${escapeHtml(mediaUrl)}" muted playsinline preload="none" data-lazy controls ${!hasMedia ? 'style="display:none"' : ''}></video>`
-                : `<img src="${escapeHtml(mediaUrl)}" alt="${escapeHtml(first.keterangan || first.filename || 'Dokumentasi')}" loading="lazy" ${!hasMedia ? 'style="display:none"' : ''}>`
-              }
-              ${!hasMedia ? `<div class="flex items-center justify-center h-full w-full bg-slate-800 text-slate-500">${isVideo ? '📹 Video tidak tersedia' : '🖼️ Gambar tidak tersedia'}</div>` : ''}
+              ${renderMediaElement(first, 0)}
+              ${isVideo ? `<div class="media-type-badge"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>Video</span></div>` : ''}
             `}
-            ${isVideo && hasMedia ? `<div class="media-type-badge"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>Video</span></div>` : ''}
           </div>
 
           <div class="post-actions">

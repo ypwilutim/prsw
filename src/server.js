@@ -37,11 +37,38 @@ app.use('/uploads', express.static(path.join(__dirname, '../uploads'), {
   }
 }));
 
-// Other static files: shorter cache
+// Serve static assets (CSS, JS, images) with caching - EXCLUDE HTML files
 app.use(express.static(path.join(__dirname, '../'), {
   maxAge: '1h',
-  etag: true
+  etag: true,
+  // Don't serve HTML files through static middleware (we handle them below with no-cache)
+  setHeaders: (res, filePath) => {
+    if (filePath.endsWith('.html')) {
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+    }
+  }
 }));
+
+// Serve frontend HTML files with NO caching
+const frontendFiles = ['public.html', 'login.html', 'register.html', 'media.html', 'admin.html', 'index.html'];
+frontendFiles.forEach(file => {
+  app.get(`/${file}`, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    res.sendFile(path.join(__dirname, `../${file}`));
+  });
+});
+
+// Root redirect
+app.get('/', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
+  res.sendFile(path.join(__dirname, '../index.html'));
+});
 
 // Health check
 app.get('/api/health', (req, res) => {
@@ -53,19 +80,6 @@ app.use('/api', authRoutes);
 app.use('/api', mediaRoutes);
 app.use('/api', rundownRoutes);
 app.use('/api', adminRoutes);
-
-// Serve frontend HTML files for SPA-like behavior
-const frontendFiles = ['public.html', 'login.html', 'register.html', 'media.html', 'admin.html', 'index.html'];
-frontendFiles.forEach(file => {
-  app.get(`/${file}`, (req, res) => {
-    res.sendFile(path.join(__dirname, `../${file}`));
-  });
-});
-
-// Root redirect
-app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, '../index.html'));
-});
 
 // 404 handler for API
 app.use('/api/*', (req, res) => {
