@@ -290,6 +290,8 @@
       }
 
       tbody.innerHTML = filtered.map(item => {
+        const mediaUrl = safeUrl(item.drive_url);
+        const hasMedia = mediaUrl && mediaUrl !== '#';
         return `
         <tr class="hover:bg-slate-50">
           <td class="p-3 text-xs text-slate-500 whitespace-nowrap">${escapeHtml(item.timestamp)}</td>
@@ -308,7 +310,10 @@
             <div class="text-xs text-slate-500">${escapeHtml(item.keterangan)}</div>
           </td>
           <td class="p-3 text-right whitespace-nowrap space-x-2">
-            <a href="${escapeHtml(safeUrl(item.drive_url))}" target="_blank" rel="noopener" class="text-xs bg-blue-600 text-white px-2.5 py-1.5 rounded hover:bg-blue-700">Buka File</a>
+            ${hasMedia 
+              ? `<a href="${escapeHtml(mediaUrl)}" target="_blank" rel="noopener" class="text-xs bg-blue-600 text-white px-2.5 py-1.5 rounded hover:bg-blue-700">Buka File</a>`
+              : `<span class="text-xs bg-slate-300 text-slate-500 px-2.5 py-1.5 rounded cursor-not-allowed">Tidak tersedia</span>`
+            }
             <button type="button" data-delete-id="${escapeHtml(item.id)}" class="text-xs bg-red-100 text-red-700 px-2.5 py-1.5 rounded hover:bg-red-200">Hapus</button>
           </td>
         </tr>
@@ -337,7 +342,8 @@
           </div>
         `).join('');
       } catch (e) {
-        container.innerHTML = '<p class="text-red-500 text-center py-4">Gagal memuat akun.</p>';
+        console.error('loadUsers error:', e);
+        container.innerHTML = '<p class="text-red-500 text-center py-4">Gagal memuat akun: ' + escapeHtml(e.message) + '</p>';
       }
     }
 

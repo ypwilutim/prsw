@@ -113,6 +113,14 @@
       const isVideo = item.filetype === 'video';
       const mediaUrl = safeUrl(item.drive_url);
       const caption = item.keterangan || item.filename || 'Dokumentasi';
+      const hasMedia = mediaUrl && mediaUrl !== '#';
+
+      if (!hasMedia) {
+        // Placeholder for missing media
+        return `<div class="${extraClass} flex items-center justify-center bg-slate-800 text-slate-500">
+          <span class="text-center p-4">${isVideo ? '📹 Video tidak tersedia' : '🖼️ Gambar tidak tersedia'}</span>
+        </div>`;
+      }
 
       return isVideo
         ? `<video src="${escapeHtml(mediaUrl)}" preload="metadata" muted playsinline class="${extraClass}"></video>`
@@ -123,18 +131,36 @@
       if (items.length <= 1) {
         const item = items[0];
         const isVideo = item.filetype === 'video';
+        const mediaUrl = safeUrl(item.drive_url);
+        const hasMedia = mediaUrl && mediaUrl !== '#';
         const overlay = isVideo
           ? '<span class="absolute inset-0 flex items-center justify-center bg-black/25"><span class="w-12 h-12 rounded-full bg-white/90 text-slate-900 flex items-center justify-center text-lg">▶</span></span>'
           : '';
+        
+        if (!hasMedia) {
+          return `<div class="relative w-full h-full flex items-center justify-center bg-slate-800 text-slate-500">
+            ${isVideo ? '📹 Video tidak tersedia' : '🖼️ Gambar tidak tersedia'}
+          </div>`;
+        }
+        
         return `<div class="relative w-full h-full">${previewHtml(item, 800, 'w-full h-full object-cover')}${overlay}</div>`;
       }
 
       const covers = items.slice(0, 4);
       let cells = covers.map(function (item) {
         const isVideo = item.filetype === 'video';
+        const mediaUrl = safeUrl(item.drive_url);
+        const hasMedia = mediaUrl && mediaUrl !== '#';
         const overlay = isVideo
           ? '<span class="absolute inset-0 flex items-center justify-center bg-black/25"><span class="w-8 h-8 rounded-full bg-white/90 text-slate-900 flex items-center justify-center text-xs">▶</span></span>'
           : '';
+        
+        if (!hasMedia) {
+          return `<div class="relative overflow-hidden bg-slate-800 flex items-center justify-center text-slate-500">
+            ${isVideo ? '📹 Video tidak tersedia' : '🖼️ Gambar tidak tersedia'}
+          </div>`;
+        }
+        
         return `<div class="relative overflow-hidden bg-slate-800">${previewHtml(item, 400, 'w-full h-full object-cover')}${overlay}</div>`;
       }).join('');
 
@@ -156,6 +182,9 @@
         photoCount ? photoCount + ' foto' : '',
         videoCount ? videoCount + ' video' : ''
       ].filter(Boolean).join(' • ');
+
+      const mediaUrl = safeUrl(first.drive_url);
+      const hasMedia = mediaUrl && mediaUrl !== '#';
 
       return `
         <article class="group bg-slate-900 border border-slate-800 rounded-xl overflow-hidden flex flex-col">
@@ -179,7 +208,10 @@
             </div>
             <div class="flex gap-2 pt-1">
               <button type="button" data-album="${escapeHtml(album.id)}" class="flex-1 text-xs bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-semibold py-1.5 rounded-md">${count > 1 ? 'Lihat Album' : 'Lihat'}</button>
-              <a href="${escapeHtml(safeUrl(first.drive_url))}" target="_blank" rel="noopener" class="flex-1 text-center text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 py-1.5 rounded-md">Buka</a>
+              ${hasMedia 
+                ? `<a href="${escapeHtml(mediaUrl)}" target="_blank" rel="noopener" class="flex-1 text-center text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 py-1.5 rounded-md">Buka</a>`
+                : `<span class="flex-1 text-center text-xs bg-slate-700 text-slate-400 py-1.5 rounded-md cursor-not-allowed">Tidak tersedia</span>`
+              }
             </div>
           </div>
         </article>
@@ -304,8 +336,13 @@
       meta.textContent = [item.unit, item.uploader, item.timestamp].filter(Boolean).join(' • ');
 
       const mediaUrl = safeUrl(item.drive_url);
+      const hasMedia = mediaUrl && mediaUrl !== '#';
 
-      if (item.filetype === 'video') {
+      if (!hasMedia) {
+        content.innerHTML = `<div class="flex items-center justify-center h-[70vh] bg-slate-800 text-slate-500 rounded-lg">
+          ${item.filetype === 'video' ? '📹 Video tidak tersedia' : '🖼️ Gambar tidak tersedia'}
+        </div>`;
+      } else if (item.filetype === 'video') {
         content.innerHTML = `<video src="${escapeHtml(mediaUrl)}" controls autoplay playsinline class="w-full max-h-[70vh] rounded-lg bg-black"></video>`;
       } else {
         content.innerHTML = `<img src="${escapeHtml(mediaUrl)}" alt="${escapeHtml(title.textContent)}" class="max-w-full max-h-[70vh] object-contain rounded-lg">`;
