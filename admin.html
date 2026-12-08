@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="config.js?v=20261208-6"></script>
+  <script src="config.js?v=20261208-8"></script>
   <style>
     :root {
       --bg: #f8fafc;
@@ -150,86 +150,71 @@
 
       <!-- Tab: Users -->
       <div id="tab-users" class="tab-content p-6 hidden">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <!-- Add User Form -->
-          <div class="lg:col-span-1 space-y-6">
-            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-              <h2 class="font-bold text-base mb-3 border-b pb-2">Tambah Akun Media Sekolah</h2>
-              <form id="addUserForm" class="space-y-3 text-sm">
-                <div>
-                  <label class="block text-xs font-medium mb-1">Unit / Sekolah</label>
-                  <input type="text" id="newUnit" placeholder="Contoh: SDIT Insan Rabbani Malili" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
-                </div>
-                <div>
-                  <label class="block text-xs font-medium mb-1">Nama PJ Media</label>
-                  <input type="text" id="newNama" placeholder="Nama lengkap" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
-                </div>
-                <div>
-                  <label class="block text-xs font-medium mb-1">Username Login</label>
-                  <input type="text" id="newUser" placeholder="contoh: media_malili" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
-                </div>
-                <div>
-                  <label class="block text-xs font-medium mb-1">Password</label>
-                  <input type="text" id="newPass" value="media2026" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
-                </div>
-                <div>
-                  <label class="block text-xs font-medium mb-1">Nomor Telepon</label>
-                  <input type="tel" id="newPhone" placeholder="08xxxxxxxxxx" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
-                </div>
-                <button type="submit" id="btnAddUser" class="w-full btn-primary py-2 rounded-lg font-medium">Simpan Akun Baru</button>
-              </form>
+        <div class="mb-6">
+          <div class="flex flex-wrap justify-between items-center gap-4 mb-4">
+            <div>
+              <h2 class="font-bold text-xl">Manajemen Akun</h2>
+              <p class="text-sm text-slate-500 mt-1">Kelola akun admin, media, pendamping, dan juri</p>
             </div>
+            <button onclick="openAddUserModal()" class="btn-primary px-4 py-2 rounded-lg font-medium">+ Tambah Akun</button>
+          </div>
 
-            <!-- User List -->
-            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-              <div class="flex justify-between items-center mb-3 border-b pb-2">
-                <h2 class="font-bold text-base">Daftar Akun Media</h2>
-                <button onclick="loadUsers()" class="text-xs btn-secondary px-2.5 py-1 rounded">Refresh</button>
+          <!-- Search & Filter -->
+          <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-4">
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+              <div class="relative">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <input type="text" id="userSearch" placeholder="Cari nama, username, unit..." class="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" oninput="filterUsers()">
               </div>
-              <div id="userList" class="space-y-2 text-xs max-h-96 overflow-y-auto pr-1 scrollbar-thin">
-                <p class="text-slate-500 text-center py-4">Memuat akun...</p>
+              <select id="userRoleFilter" onchange="filterUsers()" class="px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                <option value="">Semua Role</option>
+                <option value="admin">Admin</option>
+                <option value="media">Media</option>
+                <option value="pendamping">Pendamping</option>
+                <option value="juri">Juri</option>
+              </select>
+              <select id="userStatusFilter" onchange="filterUsers()" class="px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                <option value="">Semua Status</option>
+                <option value="1">Aktif</option>
+                <option value="0">Nonaktif</option>
+              </select>
+              <div class="flex items-center gap-2">
+                <label class="text-sm text-slate-600">Per halaman:</label>
+                <select id="userPageSize" onchange="loadUsers(1)" class="px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                  <option value="10">10</option>
+                  <option value="25" selected>25</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                </select>
               </div>
             </div>
           </div>
+        </div>
 
-          <!-- User Detail/Edit (lg:col-span-2) -->
-          <div id="userDetailPanel" class="lg:col-span-2 hidden bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-            <div class="flex justify-between items-center mb-4 border-b pb-2">
-              <h2 class="font-bold text-lg" id="userDetailTitle">Detail Akun</h2>
-              <button onclick="closeUserDetail()" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
-            </div>
-            <form id="editUserForm" class="space-y-4 text-sm">
-              <input type="hidden" id="editUserId">
-              <div class="grid grid-cols-2 gap-4">
-                <div>
-                  <label class="block text-xs font-medium mb-1">Unit / Sekolah</label>
-                  <input type="text" id="editUnit" required class="w-full px-3 py-2 border border-slate-300 rounded-lg">
-                </div>
-                <div>
-                  <label class="block text-xs font-medium mb-1">Nama PJ Media</label>
-                  <input type="text" id="editNama" required class="w-full px-3 py-2 border border-slate-300 rounded-lg">
-                </div>
-              </div>
-              <div class="grid grid-cols-2 gap-4">
-                <div>
-                  <label class="block text-xs font-medium mb-1">Username</label>
-                  <input type="text" id="editUsername" required class="w-full px-3 py-2 border border-slate-300 rounded-lg">
-                </div>
-                <div>
-                  <label class="block text-xs font-medium mb-1">Nomor Telepon</label>
-                  <input type="tel" id="editPhone" class="w-full px-3 py-2 border border-slate-300 rounded-lg">
-                </div>
-              </div>
-              <div>
-                <label class="block text-xs font-medium mb-1">Password Baru (kosongkan jika tidak diubah)</label>
-                <input type="text" id="editPassword" placeholder="Biarkan kosong untuk tidak mengubah" class="w-full px-3 py-2 border border-slate-300 rounded-lg">
-              </div>
-              <div class="flex gap-2">
-                <button type="submit" class="btn-primary py-2 rounded-lg font-medium">Simpan Perubahan</button>
-                <button type="button" onclick="deleteUser()" class="btn-danger py-2 rounded-lg font-medium">Hapus Akun</button>
-              </div>
-            </form>
+        <!-- Users Table -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+                  <th class="p-3 w-12"><input type="checkbox" id="selectAllUsers" onchange="toggleSelectAll(this)"></th>
+                  <th class="p-3">Akun</th>
+                  <th class="p-3">Role</th>
+                  <th class="p-3">Unit / Sekolah</th>
+                  <th class="p-3">Kontak</th>
+                  <th class="p-3">Status</th>
+                  <th class="p-3">Terakhir Login</th>
+                  <th class="p-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody" class="divide-y divide-slate-200">
+                <tr><td colspan="8" class="p-6 text-center text-slate-500">Memuat akun...</td></tr>
+              </tbody>
+            </table>
           </div>
+
+          <!-- Pagination -->
+          <div id="usersPagination" class="flex justify-center items-center gap-2 px-4 py-4 border-t border-slate-200"></div>
         </div>
       </div>
 
@@ -341,6 +326,59 @@
       <div class="modal-body p-4 overflow-y-auto flex-1" id="mediaDetailContent">
         <!-- Content loaded dynamically -->
       </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit User Modal -->
+  <div class="modal-overlay hidden" id="userModal" role="dialog" aria-modal="true">
+    <div class="modal max-w-lg mx-auto">
+      <div class="modal-header p-4 border-b border-slate-200 flex justify-between items-center">
+        <h2 class="font-bold text-lg" id="userModalTitle">Tambah Akun</h2>
+        <button onclick="closeUserModal()" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+      </div>
+      <form id="userForm" class="p-4 space-y-3 text-sm">
+        <input type="hidden" id="userId">
+        <div>
+          <label class="block text-xs font-medium mb-1">Role</label>
+          <select id="userRole" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+            <option value="media">Media</option>
+            <option value="admin">Admin</option>
+            <option value="pendamping">Pendamping</option>
+            <option value="juri">Juri</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1">Unit / Sekolah</label>
+          <input type="text" id="userUnit" placeholder="Contoh: SDIT Insan Rabbani Malili" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1">Nama Lengkap</label>
+          <input type="text" id="userNama" placeholder="Nama lengkap" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium mb-1">Username</label>
+            <input type="text" id="userUsername" placeholder="contoh: media_malili" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Nomor Telepon</label>
+            <input type="tel" id="userPhone" placeholder="08xxxxxxxxxx" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1">Password<span id="passwordRequiredMark" class="text-red-500">*</span></label>
+          <input type="text" id="userPassword" placeholder="Masukkan password" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+          <p class="text-xs text-slate-500 mt-1" id="passwordHint">Minimal 6 karakter</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input type="checkbox" id="userActive" class="w-4 h-4 text-primary border-slate-300 rounded focus:ring-primary" checked>
+          <label class="text-sm text-slate-700">Aktif</label>
+        </div>
+        <div class="flex gap-2 pt-2 border-t border-slate-200">
+          <button type="submit" class="flex-1 btn-primary py-2 rounded-lg font-medium">Simpan</button>
+          <button type="button" onclick="closeUserModal()" class="flex-1 btn-secondary py-2 rounded-lg font-medium">Batal</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -713,102 +751,260 @@
     }
 
     // ============ USERS TAB ============
-    async function loadUsers() {
+    let usersPage = 1;
+    let usersPageSize = 25;
+    let usersSearch = '';
+    let usersRoleFilter = '';
+    let usersStatusFilter = '';
+    let allUsers = [];
+
+    async function loadUsers(page = 1) {
       if (!requireSession()) return;
-      const container = document.getElementById('userList');
+      usersPage = page;
+      usersPageSize = parseInt(document.getElementById('userPageSize')?.value) || 25;
+      usersSearch = document.getElementById('userSearch')?.value || '';
+      usersRoleFilter = document.getElementById('userRoleFilter')?.value || '';
+      usersStatusFilter = document.getElementById('userStatusFilter')?.value || '';
+
       try {
         const result = await apiGet('users');
         if (result.status !== 'success') throw new Error(result.message || 'Gagal memuat akun');
-        const mediaUsers = (result.users || []).filter(item => item.role === 'media');
+        allUsers = result.users || [];
 
-        if (mediaUsers.length === 0) {
-          container.innerHTML = '<p class="text-slate-500 text-center py-4">Belum ada akun media.</p>';
-          return;
-        }
+        // Apply filters
+        let filtered = allUsers.filter(u => {
+          const matchesSearch = !usersSearch || 
+            (u.nama && u.nama.toLowerCase().includes(usersSearch.toLowerCase())) ||
+            (u.username && u.username.toLowerCase().includes(usersSearch.toLowerCase())) ||
+            (u.unit && u.unit.toLowerCase().includes(usersSearch.toLowerCase()));
+          const matchesRole = !usersRoleFilter || u.role === usersRoleFilter;
+          const matchesStatus = usersStatusFilter === '' || String(u.is_active) === usersStatusFilter;
+          return matchesSearch && matchesRole && matchesStatus;
+        });
 
-        container.innerHTML = mediaUsers.map(item => `
-          <div class="border border-slate-200 rounded-lg p-3 hover:bg-slate-50 cursor-pointer transition" onclick="openUserDetail('${escapeHtml(item.id)}')">
-            <div class="font-semibold text-slate-800">${escapeHtml(item.nama || '-')}</div>
-            <div class="text-slate-500 text-sm">${escapeHtml(item.unit || '-')}</div>
-            <div class="text-slate-500 text-xs mt-1">@${escapeHtml(item.username || '-')} &bull; ${escapeHtml(item.telepon || '-')}</div>
-          </div>
-        `).join('');
+        // Pagination
+        const totalPages = Math.ceil(filtered.length / usersPageSize);
+        if (usersPage > totalPages) usersPage = totalPages || 1;
+        
+        const start = (usersPage - 1) * usersPageSize;
+        const paginated = filtered.slice(start, start + usersPageSize);
+
+        renderUsersTable(paginated);
+        renderUsersPagination(totalPages, filtered.length);
       } catch (e) {
         showToast('error', 'Error', 'Gagal memuat akun: ' + e.message);
       }
     }
 
-    function openUserDetail(id) {
-      if (!requireSession()) return;
-      const panel = document.getElementById('userDetailPanel');
-      const title = document.getElementById('userDetailTitle');
+    function renderUsersTable(users) {
+      const tbody = document.getElementById('usersTableBody');
+      if (!tbody) return;
+
+      if (users.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-slate-500">Tidak ada akun ditemukan.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = users.map(u => {
+        const roleColors = {
+          admin: 'bg-red-100 text-red-800',
+          media: 'bg-emerald-100 text-emerald-800',
+          pendamping: 'bg-blue-100 text-blue-800',
+          juri: 'bg-purple-100 text-purple-800'
+        };
+        const roleLabel = { admin: 'Admin', media: 'Media', pendamping: 'Pendamping', juri: 'Juri' };
+        const initials = (u.nama || u.username || 'U').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+        const lastLogin = u.last_login_at ? formatTanggalID(u.last_login_at.split('T')[0]) + ' ' + u.last_login_at.split('T')[1]?.slice(0,5) : 'Belum pernah';
+
+        return `
+        <tr class="hover:bg-slate-50" data-user-id="${escapeHtml(u.id)}">
+          <td class="p-3"><input type="checkbox" class="user-checkbox" value="${escapeHtml(u.id)}" onchange="updateBulkActions()"></td>
+          <td class="p-3">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center text-sm font-semibold">${escapeHtml(initials)}</div>
+              <div>
+                <div class="font-semibold text-slate-800">${escapeHtml(u.nama || '-')}</div>
+                <div class="text-xs text-slate-500">@${escapeHtml(u.username || '-')}</div>
+              </div>
+            </div>
+          </td>
+          <td class="p-3">
+            <span class="text-xs px-2 py-0.5 rounded-full font-medium ${roleColors[u.role] || 'bg-slate-100 text-slate-800'}">${roleLabel[u.role] || u.role}</span>
+          </td>
+          <td class="p-3 text-slate-700">${escapeHtml(u.unit || '-')}</td>
+          <td class="p-3">
+            <div class="text-xs text-slate-600">${escapeHtml(u.telepon || '-')}</div>
+            <div class="text-xs text-slate-400">${escapeHtml(u.email || '-')}</div>
+          </td>
+          <td class="p-3">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs ${u.is_active ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">
+              <span class="w-1.5 h-1.5 rounded-full ${u.is_active ? 'bg-emerald-500' : 'bg-red-500'}"></span>
+              ${u.is_active ? 'Aktif' : 'Nonaktif'}
+            </span>
+          </td>
+          <td class="p-3 text-xs text-slate-500">${escapeHtml(lastLogin)}</td>
+          <td class="p-3 text-right">
+            <div class="flex items-center justify-end gap-1">
+              <button onclick="openUserModal('${escapeHtml(u.id)}')" class="btn-secondary px-3 py-1 rounded text-xs" title="Edit">Edit</button>
+              <button onclick="toggleUserStatus('${escapeHtml(u.id)}', ${u.is_active ? 0 : 1})" class="btn-warning px-3 py-1 rounded text-xs" title="${u.is_active ? 'Nonaktifkan' : 'Aktifkan'}">${u.is_active ? 'Nonaktif' : 'Aktif'}</button>
+              <button onclick="deleteUserConfirm('${escapeHtml(u.id)}', '${escapeHtml(u.nama || u.username)}')" class="btn-danger px-3 py-1 rounded text-xs" title="Hapus">Hapus</button>
+            </div>
+          </td>
+        </tr>
+      `;
+      }).join('');
+    }
+
+    function renderUsersPagination(totalPages, totalCount) {
+      const container = document.getElementById('usersPagination');
+      if (!container) return;
+
+      if (totalPages <= 1) {
+        container.innerHTML = `<span class="text-sm text-slate-500">Total: ${totalCount} akun</span>`;
+        return;
+      }
+
+      let html = `<span class="text-sm text-slate-500 mr-4">Total: ${totalCount} akun</span>`;
       
-      // Find user data
-      apiGet('users').then(result => {
-        if (result.status === 'success') {
-          const user = (result.users || []).find(u => u.id === id && u.role === 'media');
-          if (user) {
-            title.textContent = `Edit: ${user.nama}`;
-            document.getElementById('editUserId').value = user.id;
-            document.getElementById('editUnit').value = user.unit || '';
-            document.getElementById('editNama').value = user.nama || '';
-            document.getElementById('editUsername').value = user.username || '';
-            document.getElementById('editPhone').value = user.telepon || '';
-            document.getElementById('editPassword').value = '';
-            panel.classList.remove('hidden');
-            panel.scrollIntoView({ behavior: 'smooth' });
-          }
+      // Previous
+      html += `<button onclick="loadUsers(${usersPage - 1})" ${usersPage === 1 ? 'disabled' : ''} class="btn-secondary px-3 py-1 rounded text-xs ${usersPage === 1 ? 'opacity-50 cursor-not-allowed' : ''}">&laquo; Sebelumnya</button>`;
+      
+      // Page numbers
+      const startPage = Math.max(1, usersPage - 2);
+      const endPage = Math.min(totalPages, usersPage + 2);
+      
+      if (startPage > 1) {
+        html += `<button onclick="loadUsers(1)" class="btn-secondary px-3 py-1 rounded text-xs">1</button>`;
+        if (startPage > 2) html += `<span class="px-2 text-slate-400">...</span>`;
+      }
+      
+      for (let i = startPage; i <= endPage; i++) {
+        html += `<button onclick="loadUsers(${i})" class="px-3 py-1 rounded text-xs ${i === usersPage ? 'bg-primary text-white' : 'btn-secondary'}">${i}</button>`;
+      }
+      
+      if (endPage < totalPages) {
+        if (endPage < totalPages - 1) html += `<span class="px-2 text-slate-400">...</span>`;
+        html += `<button onclick="loadUsers(${totalPages})" class="btn-secondary px-3 py-1 rounded text-xs">${totalPages}</button>`;
+      }
+      
+      // Next
+      html += `<button onclick="loadUsers(${usersPage + 1})" ${usersPage === totalPages ? 'disabled' : ''} class="btn-secondary px-3 py-1 rounded text-xs ${usersPage === totalPages ? 'opacity-50 cursor-not-allowed' : ''}">Selanjutnya &raquo;</button>`;
+      
+      container.innerHTML = html;
+    }
+
+    function filterUsers() {
+      loadUsers(1);
+    }
+
+    function toggleSelectAll(checkbox) {
+      document.querySelectorAll('.user-checkbox').forEach(cb => cb.checked = checkbox.checked);
+      updateBulkActions();
+    }
+
+    function updateBulkActions() {
+      const selected = document.querySelectorAll('.user-checkbox:checked').length;
+      // Could add bulk action toolbar here
+    }
+
+    function openUserModal(id = null) {
+      const modal = document.getElementById('userModal');
+      const form = document.getElementById('userForm');
+      form.reset();
+      document.getElementById('userId').value = '';
+      document.getElementById('userModalTitle').textContent = id ? 'Edit Akun' : 'Tambah Akun';
+      document.getElementById('passwordRequiredMark').style.display = id ? 'none' : 'inline';
+      document.getElementById('passwordHint').textContent = id ? 'Biarkan kosong untuk tidak mengubah' : 'Minimal 6 karakter';
+      document.getElementById('userActive').checked = true;
+
+      if (id) {
+        const user = allUsers.find(u => u.id === id);
+        if (user) {
+          document.getElementById('userId').value = user.id;
+          document.getElementById('userRole').value = user.role;
+          document.getElementById('userUnit').value = user.unit || '';
+          document.getElementById('userNama').value = user.nama || '';
+          document.getElementById('userUsername').value = user.username || '';
+          document.getElementById('userPhone').value = user.telepon || '';
+          document.getElementById('userActive').checked = user.is_active;
         }
-      });
+      }
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
     }
 
-    function closeUserDetail() {
-      document.getElementById('userDetailPanel').classList.add('hidden');
+    function closeUserModal() {
+      document.getElementById('userModal').classList.add('hidden');
+      document.body.style.overflow = '';
     }
 
-    document.getElementById('editUserForm').addEventListener('submit', async (e) => {
+    document.getElementById('userForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!requireSession()) return;
       const btn = e.target.querySelector('button[type="submit"]');
+      const isEdit = !!document.getElementById('userId').value;
       btn.disabled = true;
       btn.textContent = 'Menyimpan...';
 
       try {
-        const id = document.getElementById('editUserId').value;
         const data = {
-          unit: document.getElementById('editUnit').value,
-          nama: document.getElementById('editNama').value,
-          username: document.getElementById('editUsername').value,
-          telepon: document.getElementById('editPhone').value.trim()
+          role: document.getElementById('userRole').value,
+          unit: document.getElementById('userUnit').value,
+          nama: document.getElementById('userNama').value,
+          username: document.getElementById('userUsername').value,
+          telepon: document.getElementById('userPhone').value.trim(),
+          is_active: document.getElementById('userActive').checked ? 1 : 0
         };
-        const password = document.getElementById('editPassword').value.trim();
+        const password = document.getElementById('userPassword').value.trim();
         if (password) data.password = password;
 
-        const result = await apiPost({ action: 'update', id: id, endpoint: 'users', ...data });
+        let result;
+        if (isEdit) {
+          result = await apiPost({ action: 'update', id: document.getElementById('userId').value, endpoint: 'users', ...data });
+        } else {
+          result = await apiPost({ action: 'create', endpoint: 'users', ...data });
+        }
+
         if (result.status === 'success') {
-          showToast('success', 'Berhasil', 'Akun diperbarui');
-          closeUserDetail();
+          showToast('success', 'Berhasil', isEdit ? 'Akun diperbarui' : 'Akun ditambahkan');
+          closeUserModal();
           loadUsers();
         } else {
-          throw new Error(result.message || 'Gagal memperbarui');
+          throw new Error(result.message || 'Gagal menyimpan');
         }
       } catch (e) {
         showToast('error', 'Error', e.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Simpan Perubahan';
+        btn.textContent = 'Simpan';
       }
     });
 
-    async function deleteUser() {
-      if (!confirm('Hapus akun ini secara permanen?')) return;
+    async function toggleUserStatus(id, isActive) {
       if (!requireSession()) return;
-      const id = document.getElementById('editUserId').value;
+      const user = allUsers.find(u => u.id === id);
+      if (!user) return;
+      
+      try {
+        const result = await apiPost({ action: 'update', id: id, endpoint: 'users', is_active: isActive });
+        if (result.status === 'success') {
+          showToast('success', 'Berhasil', `Akun ${isActive ? 'diaktifkan' : 'dinonaktifkan'}`);
+          loadUsers();
+        } else {
+          throw new Error(result.message || 'Gagal mengubah status');
+        }
+      } catch (e) {
+        showToast('error', 'Error', e.message);
+      }
+    }
+
+    async function deleteUserConfirm(id, name) {
+      if (!confirm(`Hapus akun "${name}" secara permanen?`)) return;
+      if (!requireSession()) return;
       try {
         const result = await apiPost({ action: 'delete', id: id, endpoint: 'users' });
         if (result.status === 'success') {
           showToast('success', 'Berhasil', 'Akun dihapus');
-          closeUserDetail();
           loadUsers();
         } else {
           throw new Error(result.message || 'Gagal menghapus');
@@ -818,39 +1014,8 @@
       }
     }
 
-    document.getElementById('addUserForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!requireSession()) return;
-      const btn = document.getElementById('btnAddUser');
-      btn.disabled = true;
-      btn.textContent = 'Menyimpan...';
-
-      try {
-        const result = await apiPost({
-          action: 'create',
-          endpoint: 'users',
-          unit: document.getElementById('newUnit').value,
-          nama: document.getElementById('newNama').value,
-          username: document.getElementById('newUser').value,
-          password: document.getElementById('newPass').value,
-          telepon: document.getElementById('newPhone').value.trim(),
-          role: 'media'
-        });
-        if (result.status === 'success') {
-          showToast('success', 'Berhasil', 'Akun media berhasil ditambahkan!');
-          document.getElementById('addUserForm').reset();
-          document.getElementById('newPass').value = 'media2026';
-          loadUsers();
-        } else {
-          throw new Error(result.message || 'Gagal menambah akun');
-        }
-      } catch (e) {
-        showToast('error', 'Error', e.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Simpan Akun Baru';
-      }
-    });
+    // Remove old functions that are no longer needed
+    // openUserDetail, closeUserDetail, editUserForm submit, deleteUser are replaced
 
     // ============ CONFIG TAB ============
     function loadConfig() {
@@ -900,6 +1065,14 @@
         btn.textContent = 'Update Konfigurasi';
       }
     });
+
+    // User search & filter listeners
+    ['userSearch', 'userRoleFilter', 'userStatusFilter'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', filterUsers);
+      if (el) el.addEventListener('change', filterUsers);
+    });
+    document.getElementById('userPageSize')?.addEventListener('change', () => loadUsers(1));
 
     // ============ MODAL CLOSE ON OVERLAY ============
     document.querySelectorAll('.modal-overlay').forEach(overlay => {

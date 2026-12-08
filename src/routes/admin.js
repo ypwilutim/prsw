@@ -30,7 +30,7 @@ router.get('/users', authMiddleware(['admin']), async (req, res) => {
 // Add user (admin only)
 router.post('/users', authMiddleware(['admin']), async (req, res) => {
   try {
-    const { username, password, role, unit, nama, telepon } = req.body;
+    const { username, password, role, unit, nama, telepon, is_active } = req.body;
     
     if (!username || !password || !unit || !nama) {
       return res.json({ status: 'error', message: 'Username, password, unit, dan nama wajib diisi.' });
@@ -42,11 +42,12 @@ router.post('/users', authMiddleware(['admin']), async (req, res) => {
     }
     
     const passwordHash = await bcrypt.hash(password, 10);
-    const finalRole = role === 'admin' ? 'admin' : 'media';
+    const validRoles = ['admin', 'media', 'pendamping', 'juri'];
+    const finalRole = validRoles.includes(role) ? role : 'media';
     
     await pool.execute(
-      'INSERT INTO users (username, password_hash, role, unit, nama, telepon) VALUES (?, ?, ?, ?, ?, ?)',
-      [username, passwordHash, finalRole, unit, nama, telepon || '']
+      'INSERT INTO users (username, password_hash, role, unit, nama, telepon, is_active) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [username, passwordHash, finalRole, unit, nama, telepon || '', is_active ? 1 : 1]
     );
     
     res.json({ status: 'success', message: 'User berhasil ditambahkan' });
@@ -60,7 +61,7 @@ router.post('/users', authMiddleware(['admin']), async (req, res) => {
 router.put('/users/:id', authMiddleware(['admin']), async (req, res) => {
   try {
     const { id } = req.params;
-    const { unit, nama, username, telepon, password } = req.body;
+    const { unit, nama, username, telepon, password, role, is_active } = req.body;
     
     if (!unit || !nama || !username) {
       return res.json({ status: 'error', message: 'Unit, nama, dan username wajib diisi.' });
@@ -72,13 +73,17 @@ router.put('/users/:id', authMiddleware(['admin']), async (req, res) => {
       return res.json({ status: 'error', message: 'Username sudah digunakan.' });
     }
     
-    let query = 'UPDATE users SET unit = ?, nama = ?, username = ?, telepon = ? WHERE id = ?';
-    let params = [unit, nama, username, telepon || '', id];
+    // Validate role
+    const validRoles = ['admin', 'media', 'pendamping', 'juri'];
+    const finalRole = validRoles.includes(role) ? role : 'media';
+    
+    let query = 'UPDATE users SET unit = ?, nama = ?, username = ?, telepon = ?, role = ?, is_active = ? WHERE id = ?';
+    let params = [unit, nama, username, telepon || '', finalRole, is_active ? 1 : 0, id];
     
     if (password) {
       const passwordHash = await bcrypt.hash(password, 10);
-      query = 'UPDATE users SET unit = ?, nama = ?, username = ?, telepon = ?, password_hash = ? WHERE id = ?';
-      params = [unit, nama, username, telepon || '', passwordHash, id];
+      query = 'UPDATE users SET unit = ?, nama = ?, username = ?, telepon = ?, role = ?, is_active = ?, password_hash = ? WHERE id = ?';
+      params = [unit, nama, username, telepon || '', finalRole, is_active ? 1 : 0, passwordHash, id];
     }
     
     const [result] = await pool.execute(query, params);
