@@ -23,33 +23,153 @@ function clearSession() {
   localStorage.removeItem('persawi_token');
 }
 
-async function apiGet(action, params) {
-  const url = new URL(API_URL + '/' + action, window.location.origin);
-  Object.entries(params || {}).forEach(([key, value]) => {
-    if (value !== undefined && value !== null && value !== '') {
-      url.searchParams.set(key, value);
-    }
-  });
-  
-  const headers = {};
+// Generic request helper
+async function apiRequest(endpoint, options = {}) {
+  const url = new URL(API_URL + endpoint, window.location.origin);
+  const headers = { 'Content-Type': 'application/json', ...options.headers };
   const token = getStoredToken();
   if (token) headers['Authorization'] = 'Bearer ' + token;
-  
-  const res = await fetch(url.toString(), { headers });
+
+  const res = await fetch(url.toString(), { ...options, headers });
   return res.json();
 }
 
-async function apiPost(payload) {
-  const headers = { 'Content-Type': 'application/json' };
+// Auth API
+async function apiLogin(username, password) {
+  return apiRequest('/login', {
+    method: 'POST',
+    body: JSON.stringify({ username, password })
+  });
+}
+
+async function apiRegister(nama, unit, telepon) {
+  return apiRequest('/register', {
+    method: 'POST',
+    body: JSON.stringify({ nama, unit, telepon })
+  });
+}
+
+async function apiVerifySession() {
+  return apiRequest('/verify', { method: 'GET' });
+}
+
+async function apiChangePassword(oldPassword, newPassword) {
+  return apiRequest('/change-password', {
+    method: 'POST',
+    body: JSON.stringify({ oldPassword, newPassword })
+  });
+}
+
+// Media API
+async function apiGetMedia(params = {}) {
+  const query = new URLSearchParams(params).toString();
+  return apiRequest('/media' + (query ? '?' + query : ''), { method: 'GET' });
+}
+
+async function apiUploadMedia(formData) {
+  const url = new URL(API_URL + '/media/upload', window.location.origin);
+  const headers = {};
   const token = getStoredToken();
   if (token) headers['Authorization'] = 'Bearer ' + token;
-  
-  const res = await fetch(API_URL, {
+
+  const res = await fetch(url.toString(), {
     method: 'POST',
     headers,
-    body: JSON.stringify(payload)
+    body: formData
   });
   return res.json();
+}
+
+async function apiDeleteMedia(id) {
+  return apiRequest('/media/' + id, { method: 'DELETE' });
+}
+
+// Rundown API
+async function apiGetRundown() {
+  return apiRequest('/rundown', { method: 'GET' });
+}
+
+async function apiCreateRundown(data) {
+  return apiRequest('/rundown', {
+    method: 'POST',
+    body: JSON.stringify(data)
+  });
+}
+
+async function apiDeleteRundown(id) {
+  return apiRequest('/rundown/' + id, { method: 'DELETE' });
+}
+
+async function apiGetMyProgress() {
+  return apiRequest('/my-progress', { method: 'GET' });
+}
+
+async function apiGetTaskProgress() {
+  return apiRequest('/task-progress', { method: 'GET' });
+}
+
+// Admin API
+async function apiGetUsers() {
+  return apiRequest('/users', { method: 'GET' });
+}
+
+async function apiCreateUser(data) {
+  return apiRequest('/users', {
+    method: 'POST',
+    body: JSON.stringify(data)
+  });
+}
+
+async function apiUpdateConfig(configs) {
+  return apiRequest('/config', {
+    method: 'PUT',
+    body: JSON.stringify({ configs })
+  });
+}
+
+async function apiGetSekolah() {
+  return apiRequest('/sekolah', { method: 'GET' });
+}
+
+async function apiGetConfig() {
+  return apiRequest('/config', { method: 'GET' });
+}
+
+// Legacy compatibility - keep old functions but map to new ones
+async function apiGet(action, params) {
+  // Map old actions to new endpoints
+  const actionMap = {
+    'getMedia': () => apiGetMedia(params),
+    'getRundown': () => apiGetRundown(),
+    'verifySession': () => apiVerifySession(),
+    'getMyProgress': () => apiGetMyProgress(),
+    'getTaskProgress': () => apiGetTaskProgress(),
+    'getUsers': () => apiGetUsers(),
+    'getConfig': () => apiGetConfig(),
+    'getSekolah': () => apiGetSekolah(),
+    'ping': () => apiRequest('/ping', { method: 'GET' })
+  };
+  
+  if (actionMap[action]) return actionMap[action]();
+  throw new Error('Unknown action: ' + action);
+}
+
+async function apiPost(payload) {
+  const { action, ...data } = payload;
+  
+  const actionMap = {
+    'login': () => apiLogin(data.username, data.password),
+    'registerMedia': () => apiRegister(data.nama, data.unit, data.telepon),
+    'changePassword': () => apiChangePassword(data.oldPassword, data.newPassword),
+    'addRundown': () => apiCreateRundown(data),
+    'deleteRundown': () => apiDeleteRundown(data.id),
+    'addUser': () => apiCreateUser(data),
+    'updateConfig': () => apiUpdateConfig(data.configs),
+    'deleteMedia': () => apiDeleteMedia(data.id)
+  };
+  
+  if (actionMap[action]) return actionMap[action]();
+  throw new Error('Unknown action: ' + action);
 }
 
 const DEFAULT_SITE_CONFIG = {
@@ -64,7 +184,7 @@ const DEFAULT_SITE_CONFIG = {
 async function loadSiteConfig() {
   let config = {};
   try {
-    const result = await apiGet('config');
+    const result = await apiGetConfig();
     if (result.status === 'success') {
       config = result.config || {};
     }
