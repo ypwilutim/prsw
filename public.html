@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="config.js?v=20261208-3"></script>
+  <script src="config.js?v=20261208-4"></script>
   <style>
     :root {
       --bg: #0a0a0f;
@@ -1193,9 +1193,9 @@
       // Attach action listeners
       attachActionListeners();
 
-      // Initialize lazy video loading
-      initLazyVideoLoading();
-      initVideoPlayHandler();
+      // Initialize viewport-based video autoplay
+      initViewportVideoPlayer();
+      initVideoClickHandler();
     }
 
     // ============ CAROUSEL ============
@@ -1555,53 +1555,79 @@
       window._infiniteScrollObserver.observe(sentinel);
     }
 
-    // ============ LAZY VIDEO LOADING ============
-    function initLazyVideoLoading() {
-      if (window._videoObserver) return;
+    // ============ AUTO-PLAY VIDEOS IN VIEWPORT ============
+    function initViewportVideoPlayer() {
+      if (window._viewportVideoObserver) return;
       
-      window._videoObserver = new IntersectionObserver((entries) => {
+      let currentlyPlaying = null;
+      
+      window._viewportVideoObserver = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            const video = entry.target;
-            if (video.dataset.loaded) return;
-            
-            // Load video metadata only when visible
-            video.preload = 'metadata';
-            video.load();
-            video.dataset.loaded = 'true';
-            
-            window._videoObserver.unobserve(video);
+          const video = entry.target;
+          
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+            // Video is at least 50% visible - play it
+            if (video !== currentlyPlaying) {
+              // Pause previously playing video
+              if (currentlyPlaying && !currentlyPlaying.paused) {
+                currentlyPlaying.pause();
+              }
+              
+              // Load video if needed
+              if (video.preload === 'none' && !video.dataset.loaded) {
+                video.preload = 'auto';
+                video.load();
+                video.dataset.loaded = 'true';
+              }
+              
+              // Play with muted (required for autoplay)
+              video.muted = true;
+              video.play().catch(err => {
+                // Autoplay failed, keep paused
+                console.log('Autoplay prevented:', err.message);
+              });
+              
+              currentlyPlaying = video;
+            }
+          } else {
+            // Video left viewport - pause it
+            if (video === currentlyPlaying && !video.paused) {
+              video.pause();
+              currentlyPlaying = null;
+            }
           }
         });
-      }, { rootMargin: '100px' });
+      }, { 
+        rootMargin: '0px',
+        threshold: [0, 0.25, 0.5, 0.75, 1.0]
+      });
       
       // Observe all videos
-      document.querySelectorAll('video[data-lazy]').forEach(v => window._videoObserver.observe(v));
+      document.querySelectorAll('video[data-lazy]').forEach(v => {
+        window._viewportVideoObserver.observe(v);
+      });
     }
 
-    // Play video on click (for preload="none" videos)
-    function initVideoPlayHandler() {
+    // Manual play/pause on click (toggle)
+    function initVideoClickHandler() {
       document.querySelectorAll('video[data-lazy]').forEach(video => {
-        if (video.dataset.playHandler) return;
-        video.dataset.playHandler = 'true';
+        if (video.dataset.clickHandler) return;
+        video.dataset.clickHandler = 'true';
         
         video.addEventListener('click', function(e) {
-          // If video is paused or ended, play it
-          if (this.paused || this.ended) {
-            // Ensure video is loaded
-            if (this.preload === 'none' && !this.dataset.loaded) {
-              this.preload = 'auto';
-              this.load();
-              this.dataset.loaded = 'true';
+          // Don't toggle if clicking on controls
+          if (e.target === this && this.hasAttribute('controls')) {
+            // Clicked on video area, not controls
+            if (this.paused) {
+              this.muted = true;
+              this.play().catch(() => {});
+            } else {
+              this.pause();
             }
-            this.play().catch(err => {
-              // Autoplay was prevented, show controls
-              this.controls = true;
-            });
           }
         });
         
-        // Also handle play button from controls
+        // Ensure video loads when play is triggered (via controls)
         video.addEventListener('play', function() {
           if (this.preload === 'none' && !this.dataset.loaded) {
             this.preload = 'auto';
