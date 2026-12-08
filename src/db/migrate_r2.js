@@ -6,7 +6,10 @@ const path = require('path');
 async function runMigration(migrationFile) {
   console.log(`Running migration: ${migrationFile}`);
   
-  const migrationPath = path.join(__dirname, migrationFile);
+  // Look in migrations folder (project root/migrations)
+  const projectRoot = path.join(__dirname, '..', '..');
+  const migrationPath = path.join(projectRoot, 'migrations', migrationFile);
+  
   if (!fs.existsSync(migrationPath)) {
     console.error(`Migration file not found: ${migrationPath}`);
     process.exit(1);
