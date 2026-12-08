@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="config.js?v=20261208-2"></script>
+  <script src="config.js?v=20261208-3"></script>
   <style>
     :root {
       --bg: #0a0a0f;
@@ -1049,7 +1049,7 @@
                 ${items.map((item, i) => `
                   <div class="carousel-slide" data-index="${i}">
                     ${item.filetype === 'video'
-                      ? `<video src="${escapeHtml(safeUrl(item.drive_url))}" muted playsinline preload="none" data-lazy ${!hasMedia ? 'style="display:none"' : ''}></video>`
+                      ? `<video src="${escapeHtml(safeUrl(item.drive_url))}" muted playsinline preload="none" data-lazy controls ${!hasMedia ? 'style="display:none"' : ''}></video>`
                       : `<img src="${escapeHtml(safeUrl(item.drive_url))}" alt="${escapeHtml(item.keterangan || item.filename || 'Dokumentasi')}" loading="lazy" ${!hasMedia ? 'style="display:none"' : ''}>`
                     }
                     ${!hasMedia ? `<div class="flex items-center justify-center h-full w-full bg-slate-800 text-slate-500">${item.filetype === 'video' ? '📹 Video tidak tersedia' : '🖼️ Gambar tidak tersedia'}</div>` : ''}
@@ -1063,7 +1063,7 @@
               <button class="carousel-nav next" aria-label="Berikutnya"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><polyline points="9 18 15 12 9 6"/></svg></button>
             ` : `
               ${isVideo
-                ? `<video src="${escapeHtml(mediaUrl)}" muted playsinline preload="none" data-lazy ${!hasMedia ? 'style="display:none"' : ''}></video>`
+                ? `<video src="${escapeHtml(mediaUrl)}" muted playsinline preload="none" data-lazy controls ${!hasMedia ? 'style="display:none"' : ''}></video>`
                 : `<img src="${escapeHtml(mediaUrl)}" alt="${escapeHtml(first.keterangan || first.filename || 'Dokumentasi')}" loading="lazy" ${!hasMedia ? 'style="display:none"' : ''}>`
               }
               ${!hasMedia ? `<div class="flex items-center justify-center h-full w-full bg-slate-800 text-slate-500">${isVideo ? '📹 Video tidak tersedia' : '🖼️ Gambar tidak tersedia'}</div>` : ''}
@@ -1195,6 +1195,7 @@
 
       // Initialize lazy video loading
       initLazyVideoLoading();
+      initVideoPlayHandler();
     }
 
     // ============ CAROUSEL ============
@@ -1576,6 +1577,39 @@
       
       // Observe all videos
       document.querySelectorAll('video[data-lazy]').forEach(v => window._videoObserver.observe(v));
+    }
+
+    // Play video on click (for preload="none" videos)
+    function initVideoPlayHandler() {
+      document.querySelectorAll('video[data-lazy]').forEach(video => {
+        if (video.dataset.playHandler) return;
+        video.dataset.playHandler = 'true';
+        
+        video.addEventListener('click', function(e) {
+          // If video is paused or ended, play it
+          if (this.paused || this.ended) {
+            // Ensure video is loaded
+            if (this.preload === 'none' && !this.dataset.loaded) {
+              this.preload = 'auto';
+              this.load();
+              this.dataset.loaded = 'true';
+            }
+            this.play().catch(err => {
+              // Autoplay was prevented, show controls
+              this.controls = true;
+            });
+          }
+        });
+        
+        // Also handle play button from controls
+        video.addEventListener('play', function() {
+          if (this.preload === 'none' && !this.dataset.loaded) {
+            this.preload = 'auto';
+            this.load();
+            this.dataset.loaded = 'true';
+          }
+        });
+      });
     }
 
     // ============ INIT ============
