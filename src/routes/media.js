@@ -326,3 +326,72 @@ async function recalculateTaskProgress(taskId, unit) {
 }
 
 module.exports = router;
+
+// ============ COMMENTS API ============
+
+// Get comments for a batch
+router.get('/media/:batchId/comments', async (req, res) => {
+  try {
+    const { batchId } = req.params;
+    const { limit = '50', offset = '0' } = req.query;
+    
+    const lim = Math.min(parseInt(limit, 10) || 50, 100);
+    const off = parseInt(offset, 10) || 0;
+    
+    const [rows] = await pool.execute(
+      `SELECT * FROM comments WHERE batch_id = ? AND status = 'published' ORDER BY created_at DESC LIMIT ? OFFSET ?`,
+      [batchId, lim, off]
+    );
+    
+    const [[total]] = await pool.execute(
+      'SELECT COUNT(*) as total FROM comments WHERE batch_id = ? AND status = \'published\'',
+      [batchId]
+    );
+    
+    res.json({ status: 'success', data: rows, pagination: { limit: lim, offset: off, total: total.total } });
+  } catch (error) {
+    console.error('Get comments error:', error);
+    res.status(500).json({ status: 'error', message: error.message });
+  }
+});
+
+// Add comment
+router.post('/media/:batchId/comments', async (req, res) => {
+  try {
+    const { batchId } = req.params;
+    const { name, text, item_id } = req.body;
+    const visitorId = req.headers['x-visitor-id'] || req.ip || 'anon';
+    
+    if (!name || !text) {
+      return res.json({ status: 'error', message: 'Nama dan komentar wajib diisi' });
+    }
+    
+    if (name.length > 40) {
+      return res.json({ status: 'error', message: 'Nama maksimal 40 karakter' });
+    }
+    
+    if (text.length > 2000) {
+      return res.json({ status: 'error', message: 'Komentar maksimal 2000 karakter' });
+    }
+    
+    const id = `CMT-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    
+    await pool.execute(
+      'INSERT INTO comments (id, batch_id, item_id, visitor_id, name, text) VALUES (?, ?, ?, ?, ?, ?)',
+      [id, batchId, item_id || '', visitorId, name.trim(), text.trim()]
+    );
+    
+    // Update comment count in album_stats
+    await pool.execute(
+      'INSERT INTO album_stats (batch_id, comments) VALUES (?, 1) ON DUPLICATE KEY UPDATE comments = comments + 1',
+      [batchId]
+    );
+    
+    res.json({ status: 'success', message: 'Komentar berhasil ditambahkan', data: { id, batch_id: batchId, name, text, created_at: new Date().toISOString() } });
+  } catch (error) {
+    console.error('Add comment error:', error);
+    res.status(500).json({ status: 'error', message: error.message });
+  }
+});
+
+module.exports = router;

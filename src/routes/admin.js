@@ -56,6 +56,114 @@ router.post('/users', authMiddleware(['admin']), async (req, res) => {
   }
 });
 
+// Update user (admin only)
+router.put('/users/:id', authMiddleware(['admin']), async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { unit, nama, username, telepon, password } = req.body;
+    
+    if (!unit || !nama || !username) {
+      return res.json({ status: 'error', message: 'Unit, nama, dan username wajib diisi.' });
+    }
+    
+    // Check if username already taken by another user
+    const [existing] = await pool.execute('SELECT id FROM users WHERE LOWER(username) = LOWER(?) AND id != ?', [username, id]);
+    if (existing.length > 0) {
+      return res.json({ status: 'error', message: 'Username sudah digunakan.' });
+    }
+    
+    let query = 'UPDATE users SET unit = ?, nama = ?, username = ?, telepon = ? WHERE id = ?';
+    let params = [unit, nama, username, telepon || '', id];
+    
+    if (password) {
+      const passwordHash = await bcrypt.hash(password, 10);
+      query = 'UPDATE users SET unit = ?, nama = ?, username = ?, telepon = ?, password_hash = ? WHERE id = ?';
+      params = [unit, nama, username, telepon || '', passwordHash, id];
+    }
+    
+    const [result] = await pool.execute(query, params);
+    
+    if (result.affectedRows === 0) {
+      return res.json({ status: 'error', message: 'User tidak ditemukan.' });
+    }
+    
+    res.json({ status: 'success', message: 'User berhasil diperbarui' });
+  } catch (error) {
+    console.error('Update user error:', error);
+    res.status(500).json({ status: 'error', message: error.message });
+  }
+});
+
+// Delete user (admin only)
+router.delete('/users/:id', authMiddleware(['admin']), async (req, res) => {
+  try {
+    const { id } = req.params;
+    
+    // Prevent deleting self
+    if (req.user.id === parseInt(id)) {
+      return res.json({ status: 'error', message: 'Tidak bisa menghapus akun sendiri.' });
+    }
+    
+    const [result] = await pool.execute('DELETE FROM users WHERE id = ?', [id]);
+    
+    if (result.affectedRows === 0) {
+      return res.json({ status: 'error', message: 'User tidak ditemukan.' });
+    }
+    
+    res.json({ status: 'success', message: 'User berhasil dihapus' });
+  } catch (error) {
+    console.error('Delete user error:', error);
+    res.status(500).json({ status: 'error', message: error.message });
+  }
+});
+
+// Update rundown (admin only)
+router.put('/rundown/:id', authMiddleware(['admin']), async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { tanggal, jam, judul, kategori, lokasi, keterangan } = req.body;
+    
+    if (!tanggal || !jam || !judul || !kategori) {
+      return res.json({ status: 'error', message: 'Tanggal, jam, judul, dan kategori wajib diisi.' });
+    }
+    
+    const [result] = await pool.execute(
+      'UPDATE rundown SET tanggal = ?, jam = ?, judul = ?, kategori = ?, lokasi = ?, keterangan = ? WHERE id = ?',
+      [tanggal, jam, judul, kategori, lokasi || '', keterangan || '', id]
+    );
+    
+    if (result.affectedRows === 0) {
+      return res.json({ status: 'error', message: 'Rundown tidak ditemukan.' });
+    }
+    
+    res.json({ status: 'success', message: 'Rundown berhasil diperbarui' });
+  } catch (error) {
+    console.error('Update rundown error:', error);
+    res.status(500).json({ status: 'error', message: error.message });
+  }
+});
+
+// Delete rundown (admin only)
+router.delete('/rundown/:id', authMiddleware(['admin']), async (req, res) => {
+  try {
+    const { id } = req.params;
+    
+    // Delete related task progress
+    await pool.execute('DELETE FROM task_progress WHERE task_id = ?', [id]);
+    
+    const [result] = await pool.execute('DELETE FROM rundown WHERE id = ?', [id]);
+    
+    if (result.affectedRows === 0) {
+      return res.json({ status: 'error', message: 'Rundown tidak ditemukan.' });
+    }
+    
+    res.json({ status: 'success', message: 'Rundown berhasil dihapus' });
+  } catch (error) {
+    console.error('Delete rundown error:', error);
+    res.status(500).json({ status: 'error', message: error.message });
+  }
+});
+
 // Update config (admin only)
 router.put('/config', authMiddleware(['admin']), async (req, res) => {
   try {
@@ -63,7 +171,7 @@ router.put('/config', authMiddleware(['admin']), async (req, res) => {
     const input = configs || {};
     const updates = {};
     
-    const CONFIG_KEYS = ['FOLDER_ID', 'EVENT_NAME', 'EVENT_SUBTITLE', 'EVENT_SLOGAN', 'SEKOLAH', 'USER_COUNTER', 'MAX_FILE_MB', 'MAX_R2_MB'];
+    const CONFIG_KEYS = ['FOLDER_ID', 'EVENT_NAME', 'EVENT_SUBTITLE', 'EVENT_SLOGAN', 'SEKOLAH', 'USER_COUNTER', 'MAX_FILE_MB', 'MAX_R2_MB', 'MAX_FILE_MB_PENDAFTARAN', 'PENDAFTARAN_DEADLINE', 'PENDAFTARAN_ENABLED'];
     
     CONFIG_KEYS.forEach(key => {
       if (Object.prototype.hasOwnProperty.call(input, key)) {
@@ -77,10 +185,18 @@ router.put('/config', authMiddleware(['admin']), async (req, res) => {
     
     if (Object.prototype.hasOwnProperty.call(updates, 'MAX_FILE_MB')) {
       const maxMb = parseInt(updates.MAX_FILE_MB, 10);
-      if (!maxMb || maxMb < 1 || maxMb > 25) {
-        return res.json({ status: 'error', message: 'Maksimal ukuran harus antara 1 dan 25 MB.' });
+      if (!maxMb || maxMb < 1 || maxMb > 5120) {
+        return res.json({ status: 'error', message: 'Maksimal ukuran harus antara 1 dan 5120 MB.' });
       }
       updates.MAX_FILE_MB = String(maxMb);
+    }
+    
+    if (Object.prototype.hasOwnProperty.call(updates, 'MAX_FILE_MB_PENDAFTARAN')) {
+      const maxMb = parseInt(updates.MAX_FILE_MB_PENDAFTARAN, 10);
+      if (!maxMb || maxMb < 1 || maxMb > 100) {
+        return res.json({ status: 'error', message: 'Maksimal ukuran pendaftaran harus antara 1 dan 100 MB.' });
+      }
+      updates.MAX_FILE_MB_PENDAFTARAN = String(maxMb);
     }
     
     if (Object.prototype.hasOwnProperty.call(updates, 'MAX_R2_MB')) {

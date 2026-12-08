@@ -3,42 +3,75 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Koordinator</title>
+  <title>Admin Koordinator - PERSAWI 2026</title>
   <link rel="stylesheet" href="/public/tailwind.css?v=20261208">
-  <script src="config.js?v=20261208"></script>
-</head>
-<body class="bg-slate-100 text-slate-800 min-h-screen">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="config.js?v=20261208-5"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #059669;
+      --primary-hover: #047857;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --info: #0284c7;
+    }
 
-  <nav class="bg-slate-900 text-white px-6 py-4 shadow">
+    * { box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); }
+    h1, h2, h3, h4 { font-family: 'Space Grotesk', sans-serif; }
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: var(--bg); }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+    .animate-fade-in { animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .modal-overlay { animation: fadeIn 0.2s ease; }
+    .modal { animation: slideUp 0.2s ease; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- Navigation -->
+  <nav class="bg-slate-900 text-white px-6 py-4 shadow-lg sticky top-0 z-50">
     <div class="max-w-7xl mx-auto flex justify-between items-center">
       <div>
         <span class="text-xs bg-amber-500 text-slate-900 font-bold px-2 py-0.5 rounded">KOORDINATOR MEDIA & HUMAS</span>
         <h1 class="font-bold text-lg mt-1" id="adminTitle">Dashboard Pusat</h1>
       </div>
       <div class="flex gap-3">
-        <a href="public.html" class="text-sm bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-lg">Galeri Publik</a>
-        <button onclick="logout()" class="text-sm bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded-lg">Keluar</button>
+        <a href="public.html" target="_blank" class="text-sm bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-lg transition">Lihat Galeri Publik</a>
+        <button onclick="logout()" class="text-sm bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded-lg transition">Keluar</button>
       </div>
     </div>
   </nav>
 
+  <!-- Main Content -->
   <main class="max-w-7xl mx-auto p-6 space-y-6">
 
+    <!-- Stats Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-        <p class="text-xs font-semibold text-slate-500 uppercase">Total File Masuk</p>
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 animate-fade-in">
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Total File Masuk</p>
         <p class="text-3xl font-bold text-slate-900 mt-1" id="statTotal">0</p>
       </div>
-      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-        <p class="text-xs font-semibold text-slate-500 uppercase">Total Foto</p>
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 animate-fade-in">
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Total Foto</p>
         <p class="text-3xl font-bold text-blue-600 mt-1" id="statFoto">0</p>
       </div>
-      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-        <p class="text-xs font-semibold text-slate-500 uppercase">Total Video</p>
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 animate-fade-in">
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Total Video</p>
         <p class="text-3xl font-bold text-purple-600 mt-1" id="statVideo">0</p>
       </div>
-      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-        <p class="text-xs font-semibold text-slate-500 uppercase">Progress Tugas Media</p>
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 animate-fade-in">
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Progress Tugas Media</p>
         <div class="flex items-end gap-2 mt-1">
           <p class="text-3xl font-bold text-emerald-600" id="statTaskPercent">0%</p>
           <p class="text-xs text-slate-500 mb-1" id="statTaskDetail">0/0 unit</p>
@@ -46,161 +79,58 @@
       </div>
     </div>
 
-    <section class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-      <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
-        <div>
-          <h2 class="font-bold text-lg">Rundown Acara & Tugas Media</h2>
-          <p class="text-xs text-slate-500 mt-1">Setiap rundown menjadi tugas wajib untuk seluruh unit media.</p>
-        </div>
-        <button onclick="loadRundown()" class="text-sm bg-slate-900 text-white px-3 py-1.5 rounded-lg">Refresh</button>
+    <!-- Tabs Navigation -->
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden animate-fade-in">
+      <div class="border-b border-slate-200 overflow-x-auto">
+        <nav class="flex space-x-1 px-4" aria-label="Admin tabs">
+          <button data-tab="rundown" class="tab-btn py-3 px-4 text-sm font-medium text-slate-500 border-b-2 border-transparent hover:text-slate-700 hover:border-primary/50 transition">Rundown & Tugas</button>
+          <button data-tab="media" class="tab-btn py-3 px-4 text-sm font-medium text-slate-500 border-b-2 border-transparent hover:text-slate-700 hover:border-primary/50 transition">Kelola Media</button>
+          <button data-tab="users" class="tab-btn py-3 px-4 text-sm font-medium text-slate-500 border-b-2 border-transparent hover:text-slate-700 hover:border-primary/50 transition">Akun Media</button>
+          <button data-tab="config" class="tab-btn py-3 px-4 text-sm font-medium text-slate-500 border-b-2 border-transparent hover:text-slate-700 hover:border-primary/50 transition">Konfigurasi</button>
+        </nav>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <form id="rundownForm" class="space-y-3 text-sm">
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-medium mb-1">Tanggal</label>
-              <input type="date" id="runDate" required class="w-full px-3 py-2 border rounded-lg">
-            </div>
-            <div>
-              <label class="block text-xs font-medium mb-1">Jam</label>
-              <input type="time" id="runTime" required class="w-full px-3 py-2 border rounded-lg">
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-medium mb-1">Judul Tugas / Momen</label>
-            <input type="text" id="runTitle" placeholder="Contoh: Pembukaan & Pelepasan Kontingen" required class="w-full px-3 py-2 border rounded-lg">
-          </div>
-          <div>
-            <label class="block text-xs font-medium mb-1">Kategori</label>
-            <input type="text" id="runKategori" list="kategoriList" placeholder="Contoh: Kegiatan_Lomba" required class="w-full px-3 py-2 border rounded-lg">
-            <datalist id="kategoriList">
-              <option value="Persiapan_Latihan"></option>
-              <option value="Keberangkatan_Kedatangan"></option>
-              <option value="Mendirikan_Tenda"></option>
-              <option value="Makan_Bersama"></option>
-              <option value="Kegiatan_Lomba"></option>
-              <option value="Candid_Lainnya"></option>
-            </datalist>
-          </div>
-          <div>
-            <label class="block text-xs font-medium mb-1">Lokasi</label>
-            <input type="text" id="runLokasi" placeholder="Contoh: Lapangan Utama" class="w-full px-3 py-2 border rounded-lg">
-          </div>
-          <div>
-            <label class="block text-xs font-medium mb-1">Keterangan</label>
-            <textarea id="runKeterangan" rows="2" placeholder="Instruksi atau catatan untuk media" class="w-full px-3 py-2 border rounded-lg"></textarea>
-          </div>
-          <button type="submit" id="btnAddRundown" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-lg font-medium">
-            Tambah Rundown
-          </button>
-        </form>
-
-        <div class="lg:col-span-2">
-          <div class="overflow-x-auto border border-slate-200 rounded-lg">
-            <table class="w-full text-left border-collapse text-sm">
-              <thead>
-                <tr class="bg-slate-50 border-b text-xs uppercase text-slate-500">
-                  <th class="p-3">Jadwal</th>
-                  <th class="p-3">Tugas</th>
-                  <th class="p-3">Kategori</th>
-                  <th class="p-3">Progress Unit</th>
-                  <th class="p-3 text-right">Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="rundownBody" class="divide-y">
-                <tr><td colspan="5" class="p-6 text-center text-slate-500">Memuat rundown...</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
-
-      <div class="lg:col-span-1 space-y-6">
-        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-          <h2 class="font-bold text-base mb-3 border-b pb-2">Tambah Akun Media Sekolah</h2>
-          <form id="addUserForm" class="space-y-3 text-sm">
-            <div>
-              <label class="block text-xs font-medium mb-1">Unit / Sekolah</label>
-              <input type="text" id="newUnit" placeholder="Contoh: SDIT Insan Rabbani Malili" required class="w-full px-3 py-2 border rounded-lg">
-            </div>
-            <div>
-              <label class="block text-xs font-medium mb-1">Nama PJ Media</label>
-              <input type="text" id="newNama" placeholder="Nama lengkap" required class="w-full px-3 py-2 border rounded-lg">
-            </div>
-            <div>
-              <label class="block text-xs font-medium mb-1">Username Login</label>
-              <input type="text" id="newUser" placeholder="contoh: media_malili" required class="w-full px-3 py-2 border rounded-lg">
-            </div>
-            <div>
-              <label class="block text-xs font-medium mb-1">Password</label>
-              <input type="text" id="newPass" value="media2026" required class="w-full px-3 py-2 border rounded-lg">
-            </div>
-            <div>
-              <label class="block text-xs font-medium mb-1">Nomor Telepon</label>
-              <input type="tel" id="newPhone" placeholder="08xxxxxxxxxx" class="w-full px-3 py-2 border rounded-lg">
-            </div>
-            <button type="submit" id="btnAddUser" class="w-full bg-slate-900 hover:bg-slate-800 text-white py-2 rounded-lg font-medium">
-              Simpan Akun Baru
-            </button>
-          </form>
-        </div>
-
-        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-          <h2 class="font-bold text-base mb-3 border-b pb-2">Konfigurasi Sistem</h2>
-          <form id="configForm" class="space-y-3 text-sm">
-            <div>
-              <label class="block text-xs font-medium mb-1">Nama Event</label>
-              <input type="text" id="cfgEventName" required class="w-full px-3 py-2 border rounded-lg">
-            </div>
-            <div>
-              <label class="block text-xs font-medium mb-1">Subtitle Event</label>
-              <input type="text" id="cfgEventSubtitle" class="w-full px-3 py-2 border rounded-lg">
-            </div>
-            <div>
-              <label class="block text-xs font-medium mb-1">Slogan Event</label>
-              <input type="text" id="cfgEventSlogan" class="w-full px-3 py-2 border rounded-lg">
-            </div>
-            <div>
-              <label class="block text-xs font-medium mb-1">Daftar Asal Sekolah (pisahkan koma)</label>
-              <textarea id="cfgSekolah" rows="2" class="w-full px-3 py-2 border rounded-lg" placeholder="SDIT A, SDIT B, SMP C"></textarea>
-            </div>
-            <div>
-              <label class="block text-xs font-medium mb-1">Maksimal Ukuran Upload (MB)</label>
-              <input type="number" id="cfgMaxMb" min="1" max="5120" required class="w-full px-3 py-2 border rounded-lg">
-            </div>
-          <button type="submit" id="btnSaveConfig" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-lg font-medium">
-            Update Konfigurasi
-          </button>
-        </form>
-        </div>
-
-        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-          <div class="flex justify-between items-center mb-3 border-b pb-2">
-            <h2 class="font-bold text-base">Akun Media Terdaftar</h2>
-            <button onclick="loadUsers()" class="text-xs bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded">Refresh</button>
-          </div>
-          <div id="userList" class="space-y-2 text-xs max-h-72 overflow-y-auto pr-1">
-            <p class="text-slate-500 text-center py-4">Memuat akun...</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="lg:col-span-3 bg-white p-5 rounded-xl shadow-sm border border-slate-200 h-fit">
+      <!-- Tab: Rundown -->
+      <div id="tab-rundown" class="tab-content p-6">
         <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
-          <h2 class="font-bold text-lg">Daftar Seluruh File Dokumentasi</h2>
+          <div>
+            <h2 class="font-bold text-lg">Rundown Acara & Tugas Media</h2>
+            <p class="text-xs text-slate-500 mt-1">Setiap rundown menjadi tugas wajib untuk seluruh unit media.</p>
+          </div>
+          <button onclick="openRundownModal()" class="btn-primary text-sm px-4 py-2 rounded-lg">+ Tambah Rundown</button>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-lg">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-50 border-b text-xs uppercase text-slate-500">
+                <th class="p-3">Jadwal</th>
+                <th class="p-3">Tugas</th>
+                <th class="p-3">Kategori</th>
+                <th class="p-3">Progress Unit</th>
+                <th class="p-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="rundownBody" class="divide-y">
+              <tr><td colspan="5" class="p-6 text-center text-slate-500">Memuat rundown...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab: Media -->
+      <div id="tab-media" class="tab-content p-6 hidden">
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+          <h2 class="font-bold text-lg">Kelola Semua File Dokumentasi</h2>
           <div class="flex gap-2">
-            <select id="filterUnit" onchange="renderTable()" class="text-sm border rounded-lg px-3 py-1.5 bg-white">
+            <select id="filterUnit" onchange="renderMediaTable()" class="text-sm border border-slate-300 rounded-lg px-3 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-primary">
               <option value="ALL">Semua Unit Sekolah</option>
             </select>
-            <button onclick="loadAllMedia()" class="text-sm bg-emerald-600 text-white px-3 py-1.5 rounded-lg">Refresh</button>
+            <button onclick="loadAllMedia()" class="btn-secondary text-sm px-3 py-1.5 rounded-lg">Refresh</button>
           </div>
         </div>
 
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto border border-slate-200 rounded-lg">
           <table class="w-full text-left border-collapse text-sm">
             <thead>
               <tr class="bg-slate-50 border-b text-xs uppercase text-slate-500">
@@ -211,17 +141,214 @@
                 <th class="p-3 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody id="tableBody" class="divide-y">
+            <tbody id="mediaTableBody" class="divide-y">
               <tr><td colspan="5" class="p-6 text-center text-slate-500">Memuat data...</td></tr>
             </tbody>
           </table>
         </div>
       </div>
 
+      <!-- Tab: Users -->
+      <div id="tab-users" class="tab-content p-6 hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Add User Form -->
+          <div class="lg:col-span-1 space-y-6">
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+              <h2 class="font-bold text-base mb-3 border-b pb-2">Tambah Akun Media Sekolah</h2>
+              <form id="addUserForm" class="space-y-3 text-sm">
+                <div>
+                  <label class="block text-xs font-medium mb-1">Unit / Sekolah</label>
+                  <input type="text" id="newUnit" placeholder="Contoh: SDIT Insan Rabbani Malili" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                </div>
+                <div>
+                  <label class="block text-xs font-medium mb-1">Nama PJ Media</label>
+                  <input type="text" id="newNama" placeholder="Nama lengkap" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                </div>
+                <div>
+                  <label class="block text-xs font-medium mb-1">Username Login</label>
+                  <input type="text" id="newUser" placeholder="contoh: media_malili" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                </div>
+                <div>
+                  <label class="block text-xs font-medium mb-1">Password</label>
+                  <input type="text" id="newPass" value="media2026" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                </div>
+                <div>
+                  <label class="block text-xs font-medium mb-1">Nomor Telepon</label>
+                  <input type="tel" id="newPhone" placeholder="08xxxxxxxxxx" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                </div>
+                <button type="submit" id="btnAddUser" class="w-full btn-primary py-2 rounded-lg font-medium">Simpan Akun Baru</button>
+              </form>
+            </div>
+
+            <!-- User List -->
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+              <div class="flex justify-between items-center mb-3 border-b pb-2">
+                <h2 class="font-bold text-base">Daftar Akun Media</h2>
+                <button onclick="loadUsers()" class="text-xs btn-secondary px-2.5 py-1 rounded">Refresh</button>
+              </div>
+              <div id="userList" class="space-y-2 text-xs max-h-96 overflow-y-auto pr-1 scrollbar-thin">
+                <p class="text-slate-500 text-center py-4">Memuat akun...</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- User Detail/Edit (lg:col-span-2) -->
+          <div id="userDetailPanel" class="lg:col-span-2 hidden bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+            <div class="flex justify-between items-center mb-4 border-b pb-2">
+              <h2 class="font-bold text-lg" id="userDetailTitle">Detail Akun</h2>
+              <button onclick="closeUserDetail()" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+            </div>
+            <form id="editUserForm" class="space-y-4 text-sm">
+              <input type="hidden" id="editUserId">
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-medium mb-1">Unit / Sekolah</label>
+                  <input type="text" id="editUnit" required class="w-full px-3 py-2 border border-slate-300 rounded-lg">
+                </div>
+                <div>
+                  <label class="block text-xs font-medium mb-1">Nama PJ Media</label>
+                  <input type="text" id="editNama" required class="w-full px-3 py-2 border border-slate-300 rounded-lg">
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-medium mb-1">Username</label>
+                  <input type="text" id="editUsername" required class="w-full px-3 py-2 border border-slate-300 rounded-lg">
+                </div>
+                <div>
+                  <label class="block text-xs font-medium mb-1">Nomor Telepon</label>
+                  <input type="tel" id="editPhone" class="w-full px-3 py-2 border border-slate-300 rounded-lg">
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1">Password Baru (kosongkan jika tidak diubah)</label>
+                <input type="text" id="editPassword" placeholder="Biarkan kosong untuk tidak mengubah" class="w-full px-3 py-2 border border-slate-300 rounded-lg">
+              </div>
+              <div class="flex gap-2">
+                <button type="submit" class="btn-primary py-2 rounded-lg font-medium">Simpan Perubahan</button>
+                <button type="button" onclick="deleteUser()" class="btn-danger py-2 rounded-lg font-medium">Hapus Akun</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Config -->
+      <div id="tab-config" class="tab-content p-6 hidden">
+        <div class="max-w-2xl">
+          <h2 class="font-bold text-lg mb-4 border-b pb-2">Konfigurasi Sistem</h2>
+          <form id="configForm" class="space-y-4 text-sm">
+            <div>
+              <label class="block text-xs font-medium mb-1">Nama Event</label>
+              <input type="text" id="cfgEventName" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Subtitle Event</label>
+              <input type="text" id="cfgEventSubtitle" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Slogan Event</label>
+              <input type="text" id="cfgEventSlogan" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Daftar Asal Sekolah (pisahkan koma)</label>
+              <textarea id="cfgSekolah" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" placeholder="SDIT A, SDIT B, SMP C"></textarea>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium mb-1">Maksimal Ukuran Upload (MB)</label>
+                <input type="number" id="cfgMaxMb" min="1" max="5120" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1">Maksimal Ukuran Pendaftaran (MB)</label>
+                <input type="number" id="cfgMaxMbReg" min="1" max="100" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Deadline Pendaftaran</label>
+              <input type="date" id="cfgDeadline" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="checkbox" id="cfgRegEnabled" class="w-4 h-4 text-primary border-slate-300 rounded focus:ring-primary">
+              <label class="text-sm text-slate-700">Aktifkan Pendaftaran Sekolah</label>
+            </div>
+            <button type="submit" id="btnSaveConfig" class="w-full btn-primary py-2 rounded-lg font-medium">Update Konfigurasi</button>
+          </form>
+        </div>
+      </div>
+
     </div>
   </main>
 
+  <!-- Rundown Modal -->
+  <div class="modal-overlay hidden" id="rundownModal" role="dialog" aria-modal="true">
+    <div class="modal max-w-lg mx-auto">
+      <div class="modal-header p-4 border-b border-slate-200 flex justify-between items-center">
+        <h2 class="font-bold text-lg" id="rundownModalTitle">Tambah Rundown</h2>
+        <button onclick="closeRundownModal()" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+      </div>
+      <form id="rundownForm" class="p-4 space-y-3 text-sm">
+        <input type="hidden" id="rundownId">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium mb-1">Tanggal</label>
+            <input type="date" id="runDate" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Jam</label>
+            <input type="time" id="runTime" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1">Judul Tugas / Momen</label>
+          <input type="text" id="runTitle" placeholder="Contoh: Pembukaan & Pelepasan Kontingen" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1">Kategori</label>
+          <input type="text" id="runKategori" list="kategoriList" placeholder="Contoh: Kegiatan_Lomba" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+          <datalist id="kategoriList">
+            <option value="Persiapan_Latihan"></option>
+            <option value="Keberangkatan_Kedatangan"></option>
+            <option value="Mendirikan_Tenda"></option>
+            <option value="Makan_Bersama"></option>
+            <option value="Kegiatan_Lomba"></option>
+            <option value="Candid_Lainnya"></option>
+          </datalist>
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1">Lokasi</label>
+          <input type="text" id="runLokasi" placeholder="Contoh: Lapangan Utama" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1">Keterangan</label>
+          <textarea id="runKeterangan" rows="2" placeholder="Instruksi atau catatan untuk media" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"></textarea>
+        </div>
+        <div class="flex gap-2 pt-2 border-t border-slate-200">
+          <button type="submit" class="flex-1 btn-primary py-2 rounded-lg font-medium">Simpan</button>
+          <button type="button" onclick="closeRundownModal()" class="flex-1 btn-secondary py-2 rounded-lg font-medium">Batal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Media Detail Modal -->
+  <div class="modal-overlay hidden" id="mediaDetailModal" role="dialog" aria-modal="true">
+    <div class="modal max-w-2xl mx-auto max-h-[90vh] flex flex-col">
+      <div class="modal-header p-4 border-b border-slate-200 flex justify-between items-center">
+        <h2 class="font-bold text-lg">Detail Media</h2>
+        <button onclick="closeMediaDetailModal()" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+      </div>
+      <div class="modal-body p-4 overflow-y-auto flex-1" id="mediaDetailContent">
+        <!-- Content loaded dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-6 right-6 z-50 space-y-2"></div>
+
   <script>
+    // ============ INIT & AUTH ============
     const user = getStoredUser();
     if (!user || user.role !== 'admin' || !getStoredToken()) {
       window.location.href = 'login.html';
@@ -246,6 +373,34 @@
       return true;
     }
 
+    function showToast(type, title, message) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `animate-fade-in px-4 py-3 rounded-lg shadow-lg text-white min-w-[280px] max-w-md ${type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-red-600' : 'bg-slate-600'}`;
+      toast.innerHTML = `<div class="font-medium">${title}</div><div class="text-sm opacity-90 mt-1">${message}</div>`;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 4000);
+    }
+
+    // ============ TAB MANAGEMENT ============
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.classList.toggle('border-primary', isActive);
+        btn.classList.toggle('text-primary', isActive);
+        btn.classList.toggle('text-slate-500', !isActive);
+      });
+      document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.toggle('hidden', content.id !== `tab-${tabName}`);
+      });
+      // Load data for tab
+      if (tabName === 'rundown') loadRundown();
+      else if (tabName === 'media') loadAllMedia();
+      else if (tabName === 'users') loadUsers();
+      else if (tabName === 'config') loadConfig();
+    }
+
+    // ============ LOAD INITIAL DATA ============
     document.getElementById('runDate').value = new Date().toISOString().slice(0, 10);
     document.getElementById('runTime').value = '08:00';
 
@@ -256,97 +411,20 @@
       document.getElementById('cfgEventSlogan').value = cfg.EVENT_SLOGAN || '';
       document.getElementById('cfgSekolah').value = cfg.SEKOLAH || '';
       document.getElementById('cfgMaxMb').value = cfg.MAX_FILE_MB || '25';
+      document.getElementById('cfgMaxMbReg').value = cfg.MAX_FILE_MB_PENDAFTARAN || '5';
+      document.getElementById('cfgDeadline').value = cfg.PENDAFTARAN_DEADLINE || '';
+      document.getElementById('cfgRegEnabled').checked = cfg.PENDAFTARAN_ENABLED === 'true';
     });
 
-    async function loadAllMedia() {
-      try {
-        const result = await apiGet('media');
-        if (result.status !== 'success') throw new Error(result.message || 'Gagal memuat data');
-        allMedia = Array.isArray(result.data) ? result.data : [];
+    // Tab click handlers
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => switchTab(btn.dataset.tab);
+    });
 
-        document.getElementById('statTotal').textContent = allMedia.length;
-        document.getElementById('statFoto').textContent = allMedia.filter(m => m.filetype === 'image').length;
-        document.getElementById('statVideo').textContent = allMedia.filter(m => m.filetype === 'video').length;
+    // Default tab
+    switchTab('rundown');
 
-        const units = [...new Set(allMedia.map(m => m.unit))];
-        const select = document.getElementById('filterUnit');
-        select.innerHTML = '<option value="ALL">Semua Unit Sekolah</option>' +
-          units.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
-
-        renderTable();
-      } catch (e) {
-        alert('Gagal memuat data dari server');
-      }
-    }
-
-    function renderTable() {
-      const filter = document.getElementById('filterUnit').value;
-      const filtered = filter === 'ALL' ? allMedia : allMedia.filter(m => m.unit === filter);
-      const tbody = document.getElementById('tableBody');
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-slate-500">Tidak ada data.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = filtered.map(item => {
-        const mediaUrl = safeUrl(item.drive_url);
-        const hasMedia = mediaUrl && mediaUrl !== '#';
-        return `
-        <tr class="hover:bg-slate-50">
-          <td class="p-3 text-xs text-slate-500 whitespace-nowrap">${escapeHtml(item.timestamp)}</td>
-          <td class="p-3">
-            <div class="font-semibold text-slate-800">${escapeHtml(item.unit)}</div>
-            <div class="text-xs text-slate-500">Oleh: ${escapeHtml(item.uploader)}</div>
-          </td>
-          <td class="p-3">
-            <span class="text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-medium">${escapeHtml(item.kategori)}</span>
-            ${item.task_judul ? `<div class="text-xs text-slate-500 mt-1">${escapeHtml(item.task_judul)}</div>` : ''}
-          </td>
-          <td class="p-3">
-            <div class="flex items-center gap-2">
-              <span class="font-medium text-slate-800 break-all">${escapeHtml(item.filename)}</span>
-            </div>
-            <div class="text-xs text-slate-500">${escapeHtml(item.keterangan)}</div>
-          </td>
-          <td class="p-3 text-right whitespace-nowrap space-x-2">
-            ${hasMedia 
-              ? `<a href="${escapeHtml(mediaUrl)}" target="_blank" rel="noopener" class="text-xs bg-blue-600 text-white px-2.5 py-1.5 rounded hover:bg-blue-700">Buka File</a>`
-              : `<span class="text-xs bg-slate-300 text-slate-500 px-2.5 py-1.5 rounded cursor-not-allowed">Tidak tersedia</span>`
-            }
-            <button type="button" data-delete-id="${escapeHtml(item.id)}" class="text-xs bg-red-100 text-red-700 px-2.5 py-1.5 rounded hover:bg-red-200">Hapus</button>
-          </td>
-        </tr>
-      `;
-      }).join('');
-    }
-
-    async function loadUsers() {
-      if (!requireSession()) return;
-      const container = document.getElementById('userList');
-      try {
-        const result = await apiGet('users');
-        if (result.status !== 'success') throw new Error(result.message || 'Gagal memuat akun');
-        const mediaUsers = (result.users || []).filter(item => item.role === 'media');
-
-        if (mediaUsers.length === 0) {
-          container.innerHTML = '<p class="text-slate-500 text-center py-4">Belum ada akun media.</p>';
-          return;
-        }
-
-        container.innerHTML = mediaUsers.map(item => `
-          <div class="border border-slate-200 rounded-lg p-2 bg-slate-50">
-            <div class="font-semibold text-slate-800">${escapeHtml(item.nama || '-')}</div>
-            <div class="text-slate-500">${escapeHtml(item.unit || '-')}</div>
-            <div class="text-slate-500">@${escapeHtml(item.username || '-')} &bull; ${escapeHtml(item.telepon || '-')}</div>
-          </div>
-        `).join('');
-      } catch (e) {
-        console.error('loadUsers error:', e);
-        container.innerHTML = '<p class="text-red-500 text-center py-4">Gagal memuat akun: ' + escapeHtml(e.message) + '</p>';
-      }
-    }
-
+    // ============ RUNDOWN TAB ============
     async function loadRundown() {
       if (!requireSession()) return;
       try {
@@ -366,7 +444,7 @@
 
         renderRundown();
       } catch (e) {
-        alert(e.message || 'Gagal memuat rundown');
+        showToast('error', 'Error', e.message || 'Gagal memuat rundown');
         if (/Sesi/.test(e.message || '')) requireSession();
       }
     }
@@ -404,16 +482,84 @@
               <div class="text-xs text-slate-500 mt-1">${progress.completed_units}/${progress.total_units} unit &bull; ${progress.percent}%</div>
             </td>
             <td class="p-3 text-right">
-              <button type="button" data-rundown-id="${escapeHtml(task.id)}" class="text-xs bg-red-100 text-red-700 px-2.5 py-1.5 rounded hover:bg-red-200">Hapus</button>
+              <button type="button" data-rundown-id="${escapeHtml(task.id)}" onclick="openRundownModal('${escapeHtml(task.id)}')" class="text-xs btn-secondary px-2.5 py-1.5 rounded mr-1">Edit</button>
+              <button type="button" data-rundown-id="${escapeHtml(task.id)}" onclick="deleteRundown('${escapeHtml(task.id)}')" class="text-xs btn-danger px-2.5 py-1.5 rounded">Hapus</button>
             </td>
           </tr>
         `;
       }).join('');
     }
 
-    document.getElementById('rundownBody').addEventListener('click', function (event) {
-      const button = event.target.closest('[data-rundown-id]');
-      if (button) deleteRundown(button.getAttribute('data-rundown-id'));
+    function openRundownModal(id = null) {
+      const modal = document.getElementById('rundownModal');
+      const form = document.getElementById('rundownForm');
+      form.reset();
+      document.getElementById('rundownId').value = '';
+      document.getElementById('rundownModalTitle').textContent = id ? 'Edit Rundown' : 'Tambah Rundown';
+      
+      if (id) {
+        const task = rundownTasks.find(t => t.id === id);
+        if (task) {
+          document.getElementById('rundownId').value = task.id;
+          document.getElementById('runDate').value = task.tanggal;
+          document.getElementById('runTime').value = task.jam;
+          document.getElementById('runTitle').value = task.judul;
+          document.getElementById('runKategori').value = task.kategori;
+          document.getElementById('runLokasi').value = task.lokasi || '';
+          document.getElementById('runKeterangan').value = task.keterangan || '';
+        }
+      } else {
+        document.getElementById('runDate').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('runTime').value = '08:00';
+      }
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeRundownModal() {
+      document.getElementById('rundownModal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('rundownForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!requireSession()) return;
+      const btn = e.target.querySelector('button[type="submit"]');
+      const isEdit = !!document.getElementById('rundownId').value;
+      btn.disabled = true;
+      btn.textContent = isEdit ? 'Menyimpan...' : 'Menyimpan...';
+
+      try {
+        const data = {
+          tanggal: document.getElementById('runDate').value,
+          jam: document.getElementById('runTime').value,
+          judul: document.getElementById('runTitle').value.trim(),
+          kategori: document.getElementById('runKategori').value.trim(),
+          lokasi: document.getElementById('runLokasi').value.trim(),
+          keterangan: document.getElementById('runKeterangan').value.trim()
+        };
+
+        let result;
+        if (isEdit) {
+          result = await apiPost({ action: 'update', id: document.getElementById('rundownId').value, endpoint: 'rundown', ...data });
+        } else {
+          result = await apiPost({ action: 'create', endpoint: 'rundown', ...data });
+        }
+
+        if (result.status === 'success') {
+          showToast('success', 'Berhasil', isEdit ? 'Rundown diperbarui' : 'Rundown ditambahkan');
+          closeRundownModal();
+          loadRundown();
+        } else {
+          throw new Error(result.message || 'Gagal menyimpan rundown');
+        }
+      } catch (e) {
+        showToast('error', 'Error', e.message);
+        if (/Sesi/.test(e.message || '')) requireSession();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan';
+      }
     });
 
     async function deleteRundown(id) {
@@ -421,74 +567,256 @@
       if (!requireSession()) return;
       try {
         const result = await apiPost({ action: 'delete', id: id, endpoint: 'rundown' });
-        if (result.status !== 'success') {
-          alert(result.message || 'Gagal menghapus rundown');
-          if (/Sesi/.test(result.message || '')) requireSession();
-          return;
+        if (result.status === 'success') {
+          showToast('success', 'Berhasil', 'Rundown dihapus');
+          loadRundown();
+        } else {
+          throw new Error(result.message || 'Gagal menghapus');
         }
-        loadRundown();
       } catch (e) {
-        alert('Gagal menghapus rundown');
+        showToast('error', 'Error', e.message);
       }
     }
 
-    document.getElementById('tableBody').addEventListener('click', function (event) {
-      const button = event.target.closest('[data-delete-id]');
-      if (button) {
-        deleteItem(button.getAttribute('data-delete-id'));
-      }
-    });
+    // ============ MEDIA TAB ============
+    async function loadAllMedia() {
+      try {
+        const result = await apiGet('media?limit=500');
+        if (result.status !== 'success') throw new Error(result.message || 'Gagal memuat data');
+        allMedia = Array.isArray(result.data) ? result.data : [];
 
-    async function deleteItem(id) {
+        document.getElementById('statTotal').textContent = allMedia.length;
+        document.getElementById('statFoto').textContent = allMedia.filter(m => m.filetype === 'image').length;
+        document.getElementById('statVideo').textContent = allMedia.filter(m => m.filetype === 'video').length;
+
+        const units = [...new Set(allMedia.map(m => m.unit))];
+        const select = document.getElementById('filterUnit');
+        select.innerHTML = '<option value="ALL">Semua Unit Sekolah</option>' +
+          units.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
+
+        renderMediaTable();
+      } catch (e) {
+        showToast('error', 'Error', 'Gagal memuat data dari server');
+      }
+    }
+
+    function renderMediaTable() {
+      const filter = document.getElementById('filterUnit').value;
+      const filtered = filter === 'ALL' ? allMedia : allMedia.filter(m => m.unit === filter);
+      const tbody = document.getElementById('mediaTableBody');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-slate-500">Tidak ada data.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => {
+        const mediaUrl = safeUrl(item.drive_url);
+        const hasMedia = mediaUrl && mediaUrl !== '#';
+        const isVideo = item.filetype === 'video';
+        return `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3 text-xs text-slate-500 whitespace-nowrap">${escapeHtml(item.timestamp)}</td>
+          <td class="p-3">
+            <div class="font-semibold text-slate-800">${escapeHtml(item.unit)}</div>
+            <div class="text-xs text-slate-500">Oleh: ${escapeHtml(item.uploader)}</div>
+          </td>
+          <td class="p-3">
+            <span class="text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-medium">${escapeHtml(item.kategori)}</span>
+            ${item.task_judul ? `<div class="text-xs text-slate-500 mt-1">${escapeHtml(item.task_judul)}</div>` : ''}
+          </td>
+          <td class="p-3">
+            <div class="flex items-center gap-2">
+              <span class="text-xs ${isVideo ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800'} px-2 py-0.5 rounded font-medium">${isVideo ? 'VIDEO' : 'FOTO'}</span>
+              <span class="font-medium text-slate-800 break-all max-w-xs">${escapeHtml(item.filename)}</span>
+            </div>
+            <div class="text-xs text-slate-500 max-w-xs truncate">${escapeHtml(item.keterangan)}</div>
+          </td>
+          <td class="p-3 text-right whitespace-nowrap space-x-2">
+            ${hasMedia 
+              ? `<a href="${escapeHtml(mediaUrl)}" target="_blank" rel="noopener" class="text-xs btn-info px-2.5 py-1.5 rounded">Buka</a>`
+              : `<span class="text-xs bg-slate-300 text-slate-500 px-2.5 py-1.5 rounded cursor-not-allowed">Tidak tersedia</span>`
+            }
+            <button type="button" onclick="openMediaDetail('${escapeHtml(item.id)}')" class="text-xs btn-secondary px-2.5 py-1.5 rounded">Detail</button>
+            <button type="button" onclick="deleteMedia('${escapeHtml(item.id)}')" class="text-xs btn-danger px-2.5 py-1.5 rounded">Hapus</button>
+          </td>
+        </tr>
+      `;
+      }).join('');
+    }
+
+    function openMediaDetail(id) {
+      const item = allMedia.find(m => m.id === id);
+      if (!item) return;
+      
+      const modal = document.getElementById('mediaDetailModal');
+      const content = document.getElementById('mediaDetailContent');
+      const mediaUrl = safeUrl(item.drive_url);
+      const hasMedia = mediaUrl && mediaUrl !== '#';
+      const isVideo = item.filetype === 'video';
+
+      content.innerHTML = `
+        <div class="space-y-4">
+          <div class="grid grid-cols-2 gap-4 text-sm">
+            <div><span class="text-slate-500">ID</span><div class="font-mono text-xs break-all">${escapeHtml(item.id)}</div></div>
+            <div><span class="text-slate-500">Batch ID</span><div class="font-mono text-xs break-all">${escapeHtml(item.batch_id || '-')}</div></div>
+            <div><span class="text-slate-500">Unit</span><div>${escapeHtml(item.unit)}</div></div>
+            <div><span class="text-slate-500">Pengunggah</span><div>${escapeHtml(item.uploader)}</div></div>
+            <div><span class="text-slate-500">Kategori</span><div><span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded text-xs">${escapeHtml(item.kategori)}</span></div></div>
+            <div><span class="text-slate-500">Tipe</span><div><span class="${isVideo ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800'} px-2 py-0.5 rounded text-xs">${isVideo ? 'VIDEO' : 'FOTO'}</span></div></div>
+            <div><span class="text-slate-500">Tugas</span><div>${escapeHtml(item.task_judul || '-')}</div></div>
+            <div><span class="text-slate-500">Waktu</span><div>${escapeHtml(item.timestamp)}</div></div>
+          </div>
+          <div>
+            <span class="text-slate-500 text-sm">Keterangan</span>
+            <p class="mt-1 p-3 bg-slate-50 rounded-lg text-sm">${escapeHtml(item.keterangan || '-')}</p>
+          </div>
+          <div>
+            <span class="text-slate-500 text-sm">File</span>
+            <div class="mt-2">
+              ${hasMedia 
+                ? (isVideo 
+                  ? `<video src="${escapeHtml(mediaUrl)}" controls class="w-full max-h-96 rounded-lg bg-black"></video>`
+                  : `<img src="${escapeHtml(mediaUrl)}" alt="${escapeHtml(item.filename)}" class="max-w-full max-h-96 rounded-lg">`)
+                : `<div class="p-8 text-center text-slate-500 bg-slate-100 rounded-lg">File tidak tersedia</div>`
+              }
+            </div>
+            ${hasMedia ? `<div class="flex gap-2 pt-4 border-t border-slate-200">
+              <a href="${escapeHtml(mediaUrl)}" target="_blank" class="btn-primary px-4 py-2 rounded-lg text-sm">Buka File Asli</a>
+            </div>` : ''}
+        </div>
+      `;
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeMediaDetailModal() {
+      document.getElementById('mediaDetailModal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    async function deleteMedia(id) {
       if (!confirm('Hapus file ini secara permanen dari penyimpanan & database?')) return;
       if (!requireSession()) return;
       try {
         const result = await apiPost({ action: 'delete', id: id, endpoint: 'media' });
-        if (result.status !== 'success') {
-          alert(result.message || 'Gagal menghapus');
-          if (/Sesi/.test(result.message || '')) requireSession();
-          return;
+        if (result.status === 'success') {
+          showToast('success', 'Berhasil', 'Media dihapus');
+          loadAllMedia();
+          loadRundown();
+        } else {
+          throw new Error(result.message || 'Gagal menghapus');
         }
-        loadAllMedia();
-        loadRundown();
       } catch (e) {
-        alert('Gagal menghapus');
+        showToast('error', 'Error', e.message);
       }
     }
 
-    document.getElementById('rundownForm').addEventListener('submit', async (e) => {
+    // ============ USERS TAB ============
+    async function loadUsers() {
+      if (!requireSession()) return;
+      const container = document.getElementById('userList');
+      try {
+        const result = await apiGet('users');
+        if (result.status !== 'success') throw new Error(result.message || 'Gagal memuat akun');
+        const mediaUsers = (result.users || []).filter(item => item.role === 'media');
+
+        if (mediaUsers.length === 0) {
+          container.innerHTML = '<p class="text-slate-500 text-center py-4">Belum ada akun media.</p>';
+          return;
+        }
+
+        container.innerHTML = mediaUsers.map(item => `
+          <div class="border border-slate-200 rounded-lg p-3 hover:bg-slate-50 cursor-pointer transition" onclick="openUserDetail('${escapeHtml(item.id)}')">
+            <div class="font-semibold text-slate-800">${escapeHtml(item.nama || '-')}</div>
+            <div class="text-slate-500 text-sm">${escapeHtml(item.unit || '-')}</div>
+            <div class="text-slate-500 text-xs mt-1">@${escapeHtml(item.username || '-')} &bull; ${escapeHtml(item.telepon || '-')}</div>
+          </div>
+        `).join('');
+      } catch (e) {
+        showToast('error', 'Error', 'Gagal memuat akun: ' + e.message);
+      }
+    }
+
+    function openUserDetail(id) {
+      if (!requireSession()) return;
+      const panel = document.getElementById('userDetailPanel');
+      const title = document.getElementById('userDetailTitle');
+      
+      // Find user data
+      apiGet('users').then(result => {
+        if (result.status === 'success') {
+          const user = (result.users || []).find(u => u.id === id && u.role === 'media');
+          if (user) {
+            title.textContent = `Edit: ${user.nama}`;
+            document.getElementById('editUserId').value = user.id;
+            document.getElementById('editUnit').value = user.unit || '';
+            document.getElementById('editNama').value = user.nama || '';
+            document.getElementById('editUsername').value = user.username || '';
+            document.getElementById('editPhone').value = user.telepon || '';
+            document.getElementById('editPassword').value = '';
+            panel.classList.remove('hidden');
+            panel.scrollIntoView({ behavior: 'smooth' });
+          }
+        }
+      });
+    }
+
+    function closeUserDetail() {
+      document.getElementById('userDetailPanel').classList.add('hidden');
+    }
+
+    document.getElementById('editUserForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!requireSession()) return;
-      const btn = document.getElementById('btnAddRundown');
+      const btn = e.target.querySelector('button[type="submit"]');
       btn.disabled = true;
       btn.textContent = 'Menyimpan...';
 
       try {
-        const result = await apiPost({
-          action: 'create',
-          endpoint: 'rundown',
-          tanggal: document.getElementById('runDate').value,
-          jam: document.getElementById('runTime').value,
-          judul: document.getElementById('runTitle').value.trim(),
-          kategori: document.getElementById('runKategori').value.trim(),
-          lokasi: document.getElementById('runLokasi').value.trim(),
-          keterangan: document.getElementById('runKeterangan').value.trim()
-        });
+        const id = document.getElementById('editUserId').value;
+        const data = {
+          unit: document.getElementById('editUnit').value,
+          nama: document.getElementById('editNama').value,
+          username: document.getElementById('editUsername').value,
+          telepon: document.getElementById('editPhone').value.trim()
+        };
+        const password = document.getElementById('editPassword').value.trim();
+        if (password) data.password = password;
+
+        const result = await apiPost({ action: 'update', id: id, endpoint: 'users', ...data });
         if (result.status === 'success') {
-          document.getElementById('rundownForm').reset();
-          document.getElementById('runDate').value = new Date().toISOString().slice(0, 10);
-          loadRundown();
+          showToast('success', 'Berhasil', 'Akun diperbarui');
+          closeUserDetail();
+          loadUsers();
         } else {
-          alert(result.message || 'Gagal menambah rundown');
-          if (/Sesi/.test(result.message || '')) requireSession();
+          throw new Error(result.message || 'Gagal memperbarui');
         }
       } catch (e) {
-        alert('Gagal menambah rundown');
+        showToast('error', 'Error', e.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Tambah Rundown';
+        btn.textContent = 'Simpan Perubahan';
       }
     });
+
+    async function deleteUser() {
+      if (!confirm('Hapus akun ini secara permanen?')) return;
+      if (!requireSession()) return;
+      const id = document.getElementById('editUserId').value;
+      try {
+        const result = await apiPost({ action: 'delete', id: id, endpoint: 'users' });
+        if (result.status === 'success') {
+          showToast('success', 'Berhasil', 'Akun dihapus');
+          closeUserDetail();
+          loadUsers();
+        } else {
+          throw new Error(result.message || 'Gagal menghapus');
+        }
+      } catch (e) {
+        showToast('error', 'Error', e.message);
+      }
+    }
 
     document.getElementById('addUserForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -509,22 +837,34 @@
           role: 'media'
         });
         if (result.status === 'success') {
-          alert('Akun media berhasil ditambahkan!');
+          showToast('success', 'Berhasil', 'Akun media berhasil ditambahkan!');
           document.getElementById('addUserForm').reset();
           document.getElementById('newPass').value = 'media2026';
-          loadRundown();
           loadUsers();
         } else {
-          alert(result.message || 'Gagal menambah akun');
-          if (/Sesi/.test(result.message || '')) requireSession();
+          throw new Error(result.message || 'Gagal menambah akun');
         }
       } catch (e) {
-        alert('Gagal menambah akun');
+        showToast('error', 'Error', e.message);
       } finally {
         btn.disabled = false;
         btn.textContent = 'Simpan Akun Baru';
       }
     });
+
+    // ============ CONFIG TAB ============
+    function loadConfig() {
+      loadSiteConfig().then(cfg => {
+        document.getElementById('cfgEventName').value = cfg.EVENT_NAME || '';
+        document.getElementById('cfgEventSubtitle').value = cfg.EVENT_SUBTITLE || '';
+        document.getElementById('cfgEventSlogan').value = cfg.EVENT_SLOGAN || '';
+        document.getElementById('cfgSekolah').value = cfg.SEKOLAH || '';
+        document.getElementById('cfgMaxMb').value = cfg.MAX_FILE_MB || '25';
+        document.getElementById('cfgMaxMbReg').value = cfg.MAX_FILE_MB_PENDAFTARAN || '5';
+        document.getElementById('cfgDeadline').value = cfg.PENDAFTARAN_DEADLINE || '';
+        document.getElementById('cfgRegEnabled').checked = cfg.PENDAFTARAN_ENABLED === 'true';
+      });
+    }
 
     document.getElementById('configForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -542,26 +882,37 @@
             EVENT_SUBTITLE: document.getElementById('cfgEventSubtitle').value.trim(),
             EVENT_SLOGAN: document.getElementById('cfgEventSlogan').value.trim(),
             SEKOLAH: document.getElementById('cfgSekolah').value.trim(),
-            MAX_FILE_MB: document.getElementById('cfgMaxMb').value.trim()
+            MAX_FILE_MB: document.getElementById('cfgMaxMb').value.trim(),
+            MAX_FILE_MB_PENDAFTARAN: document.getElementById('cfgMaxMbReg').value.trim(),
+            PENDAFTARAN_DEADLINE: document.getElementById('cfgDeadline').value || '',
+            PENDAFTARAN_ENABLED: document.getElementById('cfgRegEnabled').checked ? 'true' : 'false'
           }
         });
         if (result.status === 'success') {
-          alert('Konfigurasi berhasil diperbarui!');
+          showToast('success', 'Berhasil', 'Konfigurasi berhasil diperbarui!');
         } else {
-          alert(result.message || 'Gagal memperbarui konfigurasi');
-          if (/Sesi/.test(result.message || '')) requireSession();
+          throw new Error(result.message || 'Gagal memperbarui konfigurasi');
         }
       } catch (e) {
-        alert('Gagal memperbarui konfigurasi');
+        showToast('error', 'Error', e.message);
       } finally {
         btn.disabled = false;
         btn.textContent = 'Update Konfigurasi';
       }
     });
 
-    loadAllMedia();
-    loadRundown();
-    loadUsers();
+    // ============ MODAL CLOSE ON OVERLAY ============
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+      overlay.onclick = e => { if (e.target === overlay) { overlay.classList.add('hidden'); document.body.style.overflow = ''; } };
+    });
+
+    // ESC to close modals
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-overlay:not(.hidden)').forEach(m => { m.classList.add('hidden'); document.body.style.overflow = ''; });
+      }
+    });
+
   </script>
 </body>
 </html>
