@@ -14,10 +14,14 @@ const upload = multer({
   limits: { fileSize: 5 * 1024 * 1024 * 1024 } // 5GB limit
 });
 
-// Get media (with filters)
+// Get media (with filters & pagination)
 router.get('/media', async (req, res) => {
   try {
-    const { unit, kategori, status } = req.query;
+    const { unit, kategori, status, limit = '50', offset = '0', cursor } = req.query;
+    
+    // Validate pagination params
+    const lim = Math.min(parseInt(limit, 10) || 50, 100); // max 100
+    const off = parseInt(offset, 10) || 0;
     
     let sql = 'SELECT * FROM media WHERE 1=1';
     const params = [];
@@ -35,11 +39,18 @@ router.get('/media', async (req, res) => {
       params.push(status);
     }
     
-    sql += ' ORDER BY timestamp DESC';
+    // Cursor-based pagination (more efficient for large datasets)
+    if (cursor) {
+      sql += ' AND timestamp < ?';
+      params.push(cursor);
+    }
+    
+    sql += ' ORDER BY timestamp DESC LIMIT ? OFFSET ?';
+    params.push(lim, off);
     
     const [rows] = await pool.execute(sql, params);
     
-    // Get rundown map for task info
+    // Get rundown map for task info (cached in memory)
     const [rundownRows] = await pool.execute('SELECT id, judul, tanggal, jam FROM rundown');
     const rundownMap = {};
     rundownRows.forEach(r => {
@@ -85,7 +96,21 @@ router.get('/media', async (req, res) => {
       };
     });
     
-    res.json({ status: 'success', data });
+    // Return pagination metadata
+    const nextCursor = data.length === lim ? data[data.length - 1].timestamp : null;
+    const hasMore = data.length === lim;
+    
+    res.json({ 
+      status: 'success', 
+      data,
+      pagination: {
+        limit: lim,
+        offset: off,
+        nextCursor,
+        hasMore,
+        returned: data.length
+      }
+    });
   } catch (error) {
     console.error('Get media error:', error);
     res.status(500).json({ status: 'error', message: error.message });

@@ -1049,7 +1049,7 @@
                 ${items.map((item, i) => `
                   <div class="carousel-slide" data-index="${i}">
                     ${item.filetype === 'video'
-                      ? `<video src="${escapeHtml(safeUrl(item.drive_url))}" muted playsinline preload="metadata" ${!hasMedia ? 'style="display:none"' : ''}></video>`
+                      ? `<video src="${escapeHtml(safeUrl(item.drive_url))}" muted playsinline preload="none" data-lazy ${!hasMedia ? 'style="display:none"' : ''}></video>`
                       : `<img src="${escapeHtml(safeUrl(item.drive_url))}" alt="${escapeHtml(item.keterangan || item.filename || 'Dokumentasi')}" loading="lazy" ${!hasMedia ? 'style="display:none"' : ''}>`
                     }
                     ${!hasMedia ? `<div class="flex items-center justify-center h-full w-full bg-slate-800 text-slate-500">${item.filetype === 'video' ? '📹 Video tidak tersedia' : '🖼️ Gambar tidak tersedia'}</div>` : ''}
@@ -1063,7 +1063,7 @@
               <button class="carousel-nav next" aria-label="Berikutnya"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><polyline points="9 18 15 12 9 6"/></svg></button>
             ` : `
               ${isVideo
-                ? `<video src="${escapeHtml(mediaUrl)}" muted playsinline preload="metadata" ${!hasMedia ? 'style="display:none"' : ''}></video>`
+                ? `<video src="${escapeHtml(mediaUrl)}" muted playsinline preload="none" data-lazy ${!hasMedia ? 'style="display:none"' : ''}></video>`
                 : `<img src="${escapeHtml(mediaUrl)}" alt="${escapeHtml(first.keterangan || first.filename || 'Dokumentasi')}" loading="lazy" ${!hasMedia ? 'style="display:none"' : ''}>`
               }
               ${!hasMedia ? `<div class="flex items-center justify-center h-full w-full bg-slate-800 text-slate-500">${isVideo ? '📹 Video tidak tersedia' : '🖼️ Gambar tidak tersedia'}</div>` : ''}
@@ -1192,6 +1192,9 @@
 
       // Attach action listeners
       attachActionListeners();
+
+      // Initialize lazy video loading
+      initLazyVideoLoading();
     }
 
     // ============ CAROUSEL ============
@@ -1460,25 +1463,119 @@
       document.getElementById('filePreviews').innerHTML = '';
     }
 
+    // Pagination state
+    let paginationCursor = null;
+    let isLoadingMore = false;
+    let hasMoreData = true;
+
     // ============ LOAD MEDIA ============
-    async function loadMedia() {
+    async function loadMedia(append = false) {
+      if (isLoadingMore) return;
+      
       const container = document.getElementById('feedContainer');
       const emptyState = document.getElementById('emptyState');
-      container.innerHTML = renderSkeleton(4);
-      if (emptyState) emptyState.classList.add('hidden');
+      
+      if (!append) {
+        container.innerHTML = renderSkeleton(4);
+        if (emptyState) emptyState.classList.add('hidden');
+        paginationCursor = null;
+        hasMoreData = true;
+        allMedia = [];
+      } else {
+        isLoadingMore = true;
+        // Show loading indicator at bottom
+        const loader = document.createElement('div');
+        loader.id = 'loadMoreLoader';
+        loader.className = 'text-center py-8 text-slate-500';
+        loader.innerHTML = '<div class="skeleton skeleton-text mx-auto" style="width:60px;height:4px"></div><p class="mt-2 text-sm">Memuat lebih banyak...</p>';
+        container.appendChild(loader);
+      }
 
       try {
-        const result = await apiGet('media');
+        const params = new URLSearchParams({ limit: '30' });
+        if (paginationCursor) params.append('cursor', paginationCursor);
+        
+        const result = await apiGet('media?' + params.toString());
         if (result.status !== 'success') throw new Error(result.message || 'Gagal memuat data');
-        allMedia = Array.isArray(result.data) ? result.data : [];
+        
+        const newMedia = Array.isArray(result.data) ? result.data : [];
+        const pagination = result.pagination || {};
+        
+        if (!append) {
+          allMedia = newMedia;
+        } else {
+          allMedia = [...allMedia, ...newMedia];
+        }
+        
+        paginationCursor = pagination.nextCursor || null;
+        hasMoreData = pagination.hasMore === true;
+        
         renderFeed();
+        
+        // Remove loader if appending
+        const loader = document.getElementById('loadMoreLoader');
+        if (loader) loader.remove();
+        isLoadingMore = false;
+        
+        // Setup infinite scroll if has more data
+        if (hasMoreData) {
+          setupInfiniteScroll();
+        }
       } catch (err) {
         console.error('loadMedia error:', err);
-        container.innerHTML = '';
-        const es = document.getElementById('emptyState');
-        if (es) es.classList.remove('hidden');
+        if (!append) {
+          container.innerHTML = '';
+          const es = document.getElementById('emptyState');
+          if (es) es.classList.remove('hidden');
+        } else {
+          const loader = document.getElementById('loadMoreLoader');
+          if (loader) loader.remove();
+          isLoadingMore = false;
+        }
         showToast('error', 'Gagal Memuat', 'Coba refresh beberapa saat lagi');
       }
+    }
+
+    // Infinite scroll setup
+    function setupInfiniteScroll() {
+      if (window._infiniteScrollObserver) return;
+      
+      const sentinel = document.createElement('div');
+      sentinel.id = 'scrollSentinel';
+      sentinel.style.height = '1px';
+      document.getElementById('feedContainer').appendChild(sentinel);
+      
+      window._infiniteScrollObserver = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting && hasMoreData && !isLoadingMore) {
+          loadMedia(true); // append mode
+        }
+      }, { rootMargin: '200px' });
+      
+      window._infiniteScrollObserver.observe(sentinel);
+    }
+
+    // ============ LAZY VIDEO LOADING ============
+    function initLazyVideoLoading() {
+      if (window._videoObserver) return;
+      
+      window._videoObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const video = entry.target;
+            if (video.dataset.loaded) return;
+            
+            // Load video metadata only when visible
+            video.preload = 'metadata';
+            video.load();
+            video.dataset.loaded = 'true';
+            
+            window._videoObserver.unobserve(video);
+          }
+        });
+      }, { rootMargin: '100px' });
+      
+      // Observe all videos
+      document.querySelectorAll('video[data-lazy]').forEach(v => window._videoObserver.observe(v));
     }
 
     // ============ INIT ============
