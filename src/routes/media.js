@@ -48,6 +48,11 @@ router.get('/media', async (req, res) => {
     
     const data = rows.map(row => {
       const task = rundownMap[row.task_id] || {};
+      const filePath = row.file_path || '';
+      const isR2 = row.storage_type === 'r2';
+      const driveUrl = isR2 && row.drive_url 
+        ? row.drive_url 
+        : (filePath ? `${req.protocol}://${req.get('host')}${filePath}` : '');
       return {
         id: row.id,
         timestamp: row.timestamp,
@@ -56,8 +61,8 @@ router.get('/media', async (req, res) => {
         kategori: row.kategori,
         filename: row.filename,
         filetype: row.filetype,
-        drive_url: `${req.protocol}://${req.get('host')}${row.file_path}`,
-        file_id: row.file_path,
+        drive_url: driveUrl,
+        file_id: filePath,
         keterangan: row.keterangan,
         task_id: row.task_id,
         storage_type: row.storage_type,
