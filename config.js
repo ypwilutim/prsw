@@ -135,27 +135,30 @@ async function apiGetConfig() {
   return apiRequest('/config', { method: 'GET' });
 }
 
-// Legacy compatibility - keep old functions but map to new ones
-async function apiGet(action, params) {
-  // Map old actions to new endpoints
-  const actionMap = {
-    'getMedia': () => apiGetMedia(params),
-    'getRundown': () => apiGetRundown(),
-    'rundown': () => apiGetRundown(),
-    'verifySession': () => apiVerifySession(),
-    'getMyProgress': () => apiGetMyProgress(),
-    'getTaskProgress': () => apiGetTaskProgress(),
-    'getUsers': () => apiGetUsers(),
-    'getConfig': () => apiGetConfig(),
-    'getSekolah': () => apiGetSekolah(),
-    'getCompetitions': () => apiGetCompetitions(),
-    'getRegistrations': () => apiGetRegistrations(params),
-    'ping': () => apiRequest('/ping', { method: 'GET' })
-  };
-  
-  if (actionMap[action]) return actionMap[action]();
-  throw new Error('Unknown action: ' + action);
-}
+  // Legacy compatibility - keep old functions but map to new ones
+  async function apiGet(action, params) {
+    // Map old actions to new endpoints
+    const actionMap = {
+      'media': () => apiGetMedia(params),
+      'getMedia': () => apiGetMedia(params),
+      'getRundown': () => apiGetRundown(),
+      'rundown': () => apiGetRundown(),
+      'verifySession': () => apiVerifySession(),
+      'getMyProgress': () => apiGetMyProgress(),
+      'my-progress': () => apiGetMyProgress(),
+      'task-progress': () => apiGetTaskProgress(),
+      'getTaskProgress': () => apiGetTaskProgress(),
+      'getUsers': () => apiGetUsers(),
+      'getConfig': () => apiGetConfig(),
+      'getSekolah': () => apiGetSekolah(),
+      'getCompetitions': () => apiGetCompetitions(),
+      'getRegistrations': () => apiGetRegistrations(params),
+      'ping': () => apiRequest('/ping', { method: 'GET' })
+    };
+    
+    if (actionMap[action]) return actionMap[action]();
+    throw new Error('Unknown action: ' + action);
+  }
 
 async function apiGetCompetitions() {
   return apiRequest('/competitions', { method: 'GET' });
@@ -166,23 +169,43 @@ async function apiGetRegistrations(params = {}) {
   return apiRequest('/registrations' + (query ? '?' + query : ''), { method: 'GET' });
 }
 
-async function apiPost(payload) {
-  const { action, ...data } = payload;
-  
-  const actionMap = {
-    'login': () => apiLogin(data.username, data.password),
-    'registerMedia': () => apiRegister(data.nama, data.unit, data.telepon),
-    'changePassword': () => apiChangePassword(data.oldPassword, data.newPassword),
-    'addRundown': () => apiCreateRundown(data),
-    'deleteRundown': () => apiDeleteRundown(data.id),
-    'addUser': () => apiCreateUser(data),
-    'updateConfig': () => apiUpdateConfig(data.configs),
-    'deleteMedia': () => apiDeleteMedia(data.id)
-  };
-  
-  if (actionMap[action]) return actionMap[action]();
-  throw new Error('Unknown action: ' + action);
-}
+  async function apiPost(payload) {
+    const { action, endpoint, ...data } = payload;
+
+    // Handle legacy format with endpoint property
+    if (endpoint) {
+      if (endpoint === 'rundown') {
+        if (action === 'create') return apiCreateRundown(data);
+        if (action === 'delete') return apiDeleteRundown(data.id);
+      }
+      if (endpoint === 'media') {
+        if (action === 'delete') return apiDeleteMedia(data.id);
+      }
+      if (endpoint === 'users') {
+        if (action === 'create') return apiCreateUser(data);
+      }
+      if (endpoint === 'config') {
+        if (action === 'update') return apiUpdateConfig(data.configs);
+      }
+      throw new Error('Unknown endpoint/action: ' + endpoint + '/' + action);
+    }
+
+    const actionMap = {
+      'login': () => apiLogin(data.username, data.password),
+      'register': () => apiRegister(data.nama, data.unit, data.telepon),
+      'registerMedia': () => apiRegister(data.nama, data.unit, data.telepon),
+      'change-password': () => apiChangePassword(data.oldPassword, data.newPassword),
+      'changePassword': () => apiChangePassword(data.oldPassword, data.newPassword),
+      'addRundown': () => apiCreateRundown(data),
+      'deleteRundown': () => apiDeleteRundown(data.id),
+      'addUser': () => apiCreateUser(data),
+      'updateConfig': () => apiUpdateConfig(data.configs),
+      'deleteMedia': () => apiDeleteMedia(data.id)
+    };
+
+    if (actionMap[action]) return actionMap[action]();
+    throw new Error('Unknown action: ' + action);
+  }
 
 const DEFAULT_SITE_CONFIG = {
   EVENT_NAME: "PERSAWI 2026",
