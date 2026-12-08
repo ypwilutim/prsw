@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="config.js?v=20261208-5"></script>
+  <script src="config.js?v=20261208-6"></script>
   <style>
     :root {
       --bg: #0a0a0f;
@@ -1217,7 +1217,7 @@
           </div>
 
           <div class="post-comments" data-post-id="${escapeHtml(post.id)}">
-            <button class="comments-toggle" data-action="toggle-comments">
+            <button class="comments-toggle" data-action="toggle-comments" data-post-id="${escapeHtml(post.id)}">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
               <span class="comments-count">${formatCount(comments)} komentar</span>
               <svg class="toggle-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><polyline points="6 9 12 15 18 9"/></svg>
@@ -1384,15 +1384,20 @@
       document.querySelectorAll('.comments-toggle').forEach(btn => {
         btn.onclick = async () => {
           const postId = btn.dataset.postId;
-          const section = document.querySelector(`.post-comments[data-post-id="${postId}"] .comments-section`);
-          const list = document.querySelector(`[data-comments-list="${postId}"]`);
+          if (!postId) return;
+          
+          const postComments = document.querySelector(`.post-comments[data-post-id="${postId}"]`);
+          if (!postComments) return;
+          
+          const section = postComments.querySelector('.comments-section');
+          const list = postComments.querySelector('[data-comments-list]');
           const isOpen = btn.classList.toggle('open');
           
           if (isOpen) {
-            section.classList.remove('hidden');
+            if (section) section.classList.remove('hidden');
             await loadComments(postId, list);
           } else {
-            section.classList.add('hidden');
+            if (section) section.classList.add('hidden');
           }
         };
       });
@@ -1401,7 +1406,11 @@
       document.querySelectorAll('.comment-submit').forEach(btn => {
         btn.onclick = async () => {
           const postId = btn.dataset.commentSubmit;
+          if (!postId) return;
+          
           const input = document.querySelector(`[data-comment-input="${postId}"]`);
+          if (!input) return;
+          
           const text = input.value.trim();
           const name = getStoredUser()?.nama || 'Anonim';
           
