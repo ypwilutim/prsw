@@ -1449,7 +1449,9 @@
     // ============ LOAD MEDIA ============
     async function loadMedia() {
       const container = document.getElementById('feedContainer');
+      const emptyState = document.getElementById('emptyState');
       container.innerHTML = renderSkeleton(4);
+      if (emptyState) emptyState.classList.add('hidden');
 
       try {
         const result = await apiGet('media');
@@ -1458,7 +1460,8 @@
         renderFeed();
       } catch (err) {
         container.innerHTML = '';
-        document.getElementById('emptyState').classList.remove('hidden');
+        const es = document.getElementById('emptyState');
+        if (es) es.classList.remove('hidden');
         showToast('error', 'Gagal Memuat', 'Coba refresh beberapa saat lagi');
       }
     }
