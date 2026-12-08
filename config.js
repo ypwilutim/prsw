@@ -141,6 +141,7 @@ async function apiGet(action, params) {
   const actionMap = {
     'getMedia': () => apiGetMedia(params),
     'getRundown': () => apiGetRundown(),
+    'rundown': () => apiGetRundown(),
     'verifySession': () => apiVerifySession(),
     'getMyProgress': () => apiGetMyProgress(),
     'getTaskProgress': () => apiGetTaskProgress(),
