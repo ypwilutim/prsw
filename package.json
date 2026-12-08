@@ -7,7 +7,9 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "db:init": "node src/db/init.js",
-    "db:migrate": "node src/db/migrate.js"
+    "db:migrate": "node src/db/migrate.js",
+    "build:css": "tailwindcss -i ./src/input.css -o ./public/tailwind.css --minify",
+    "watch:css": "tailwindcss -i ./src/input.css -o ./public/tailwind.css --watch"
   },
   "dependencies": {
     "express": "^4.19.2",
@@ -19,6 +21,9 @@
     "dotenv": "^16.4.5",
     "uuid": "^10.0.0",
     "sharp": "^0.33.4"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.0"
   },
   "engines": {
     "node": ">=18.0.0"
