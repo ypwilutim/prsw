@@ -908,6 +908,9 @@
     <div class="feed-header-content">
       <div class="logo-badge" id="eventBadge">PERSAWI 2026</div>
       <div class="header-actions">
+        <button class="icon-btn" id="dashboardBtn" aria-label="Dashboard" style="display:none;">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        </button>
         <button class="icon-btn" id="refreshBtn" aria-label="Refresh galeri">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
         </button>
@@ -1950,6 +1953,20 @@
         fab.classList.remove('hidden');
         document.getElementById('uploadUnit').value = session.unit || '';
         document.getElementById('uploadUploader').value = session.nama || '';
+        
+        // Show dashboard button and set redirect based on role
+        const dashboardBtn = document.getElementById('dashboardBtn');
+        if (dashboardBtn) {
+          dashboardBtn.style.display = 'flex';
+          dashboardBtn.onclick = () => {
+            const role = session.role;
+            let dashboardUrl = '/media.html'; // default for media
+            if (role === 'admin') dashboardUrl = '/admin.html';
+            else if (role === 'pendamping') dashboardUrl = '/register.html';
+            else if (role === 'juri') dashboardUrl = '/media.html'; // or dedicated jury page
+            window.location.href = dashboardUrl;
+          };
+        }
       }
 
         // Event listeners
