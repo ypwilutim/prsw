@@ -115,15 +115,6 @@ router.post('/register', async (req, res) => {
       return res.json({ status: 'error', message: 'Nomor telepon tidak valid. Gunakan nomor Indonesia, contoh 081234567890.' });
     }
 
-    // Check if unit already registered
-    const [existingUnit] = await pool.execute(
-      'SELECT unit FROM users WHERE role = "media" AND LOWER(unit) = LOWER(?)',
-      [unitTrim]
-    );
-    if (existingUnit.length > 0) {
-      return res.json({ status: 'error', message: `Unit ${existingUnit[0].unit} sudah terdaftar. Silakan login atau hubungi admin.` });
-    }
-
     // Check if phone already registered
     const [existingPhone] = await pool.execute(
       'SELECT telepon FROM users WHERE telepon = ?',
