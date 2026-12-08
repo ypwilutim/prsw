@@ -1147,15 +1147,26 @@
     // ============ RENDER FEED ============
     function renderFeed() {
       const container = document.getElementById('feedContainer');
-      const emptyState = document.getElementById('emptyState');
+      let emptyState = document.getElementById('emptyState');
 
       if (allMedia.length === 0) {
         container.innerHTML = '';
+        if (!emptyState) {
+          emptyState = document.createElement('div');
+          emptyState.id = 'emptyState';
+          emptyState.className = 'empty-state';
+          emptyState.innerHTML = `
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+            <h3>Belum ada dokumentasi</h3>
+            <p>Jadilah yang pertama mengunggah momen PERSAWI 2026!</p>
+          `;
+          container.appendChild(emptyState);
+        }
         emptyState.classList.remove('hidden');
         return;
       }
 
-      emptyState.classList.add('hidden');
+      if (emptyState) emptyState.classList.add('hidden');
 
       // Group by batch_id
       const postsMap = new Map();
