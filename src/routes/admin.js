@@ -111,4 +111,67 @@ router.get('/sekolah', async (req, res) => {
   }
 });
 
+// Get competitions (public)
+router.get('/competitions', async (req, res) => {
+  try {
+    const [rows] = await pool.execute(
+      'SELECT * FROM competitions WHERE is_active = 1 ORDER BY kategori, nama'
+    );
+    res.json({ status: 'success', data: rows });
+  } catch (error) {
+    console.error('Get competitions error:', error);
+    res.status(500).json({ status: 'error', message: error.message });
+  }
+});
+
+// Get competition schedule
+router.get('/competition-schedule', async (req, res) => {
+  try {
+    const [rows] = await pool.execute(
+      'SELECT * FROM competition_schedule ORDER BY tanggal, jam'
+    );
+    res.json({ status: 'success', data: rows });
+  } catch (error) {
+    console.error('Get competition schedule error:', error);
+    res.status(500).json({ status: 'error', message: error.message });
+  }
+});
+
+// Get registrations (admin)
+router.get('/registrations', authMiddleware(['admin']), async (req, res) => {
+  try {
+    const { status } = req.query;
+    let sql = 'SELECT * FROM registrations';
+    const params = [];
+    
+    if (status && status !== 'all') {
+      sql += ' WHERE status = ?';
+      params.push(status);
+    }
+    
+    sql += ' ORDER BY created_at DESC';
+    
+    const [rows] = await pool.execute(sql, params);
+    res.json({ status: 'success', data: rows });
+  } catch (error) {
+    console.error('Get registrations error:', error);
+    res.status(500).json({ status: 'error', message: error.message });
+  }
+});
+
+// Get registration participants
+router.get('/registrations/:id/participants', authMiddleware(['admin']), async (req, res) => {
+  try {
+    const { id } = req.params;
+    const [rows] = await pool.execute(
+      'SELECT * FROM participants WHERE registration_id = ?',
+      [id]
+    );
+    res.json({ status: 'success', data: rows });
+  } catch (error) {
+    console.error('Get participants error:', error);
+    res.status(500).json({ status: 'error', message: error.message });
+  }
+});
+
 module.exports = router;

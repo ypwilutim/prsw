@@ -147,11 +147,22 @@ async function apiGet(action, params) {
     'getUsers': () => apiGetUsers(),
     'getConfig': () => apiGetConfig(),
     'getSekolah': () => apiGetSekolah(),
+    'getCompetitions': () => apiGetCompetitions(),
+    'getRegistrations': () => apiGetRegistrations(params),
     'ping': () => apiRequest('/ping', { method: 'GET' })
   };
   
   if (actionMap[action]) return actionMap[action]();
   throw new Error('Unknown action: ' + action);
+}
+
+async function apiGetCompetitions() {
+  return apiRequest('/competitions', { method: 'GET' });
+}
+
+async function apiGetRegistrations(params = {}) {
+  const query = new URLSearchParams(params).toString();
+  return apiRequest('/registrations' + (query ? '?' + query : ''), { method: 'GET' });
 }
 
 async function apiPost(payload) {

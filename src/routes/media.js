@@ -17,7 +17,7 @@ const upload = multer({
 // Get media (with filters)
 router.get('/media', async (req, res) => {
   try {
-    const { unit, kategori } = req.query;
+    const { unit, kategori, status } = req.query;
     
     let sql = 'SELECT * FROM media WHERE 1=1';
     const params = [];
@@ -29,6 +29,10 @@ router.get('/media', async (req, res) => {
     if (kategori) {
       sql += ' AND kategori = ?';
       params.push(kategori);
+    }
+    if (status && status !== 'all') {
+      sql += ' AND status = ?';
+      params.push(status);
     }
     
     sql += ' ORDER BY timestamp DESC';
