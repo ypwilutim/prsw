@@ -189,8 +189,7 @@ const DEFAULT_SITE_CONFIG = {
   EVENT_SUBTITLE: "Perkemahan Santri Wahdah Islamiyah",
   EVENT_SLOGAN: "Tunas Muda Berjiwa Rabbani Menuju Luwu Timur Juara",
   SEKOLAH: "SDIT Insan Rabbani Malili",
-  MAX_FILE_MB: "25",
-  MAX_R2_MB: "2048"
+  MAX_FILE_MB: "5120"
 };
 
 async function loadSiteConfig() {
@@ -206,9 +205,7 @@ async function loadSiteConfig() {
 
   const merged = Object.assign({}, DEFAULT_SITE_CONFIG, config);
   const maxMb = parseInt(merged.MAX_FILE_MB, 10);
-  merged.MAX_FILE_MB = String(Math.min(Number.isFinite(maxMb) && maxMb > 0 ? maxMb : 25, 25));
-  const maxR2Mb = parseInt(merged.MAX_R2_MB, 10);
-  merged.MAX_R2_MB = String(Math.min(Number.isFinite(maxR2Mb) && maxR2Mb > 0 ? maxR2Mb : 2048, 5120));
+  merged.MAX_FILE_MB = String(Math.min(Number.isFinite(maxMb) && maxMb > 0 ? maxMb : 5120, 5120));
   return merged;
 }
 

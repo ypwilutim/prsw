@@ -49,10 +49,7 @@ router.get('/media', async (req, res) => {
     const data = rows.map(row => {
       const task = rundownMap[row.task_id] || {};
       const filePath = row.file_path || '';
-      const isR2 = row.storage_type === 'r2';
-      const driveUrl = isR2 && row.drive_url 
-        ? row.drive_url 
-        : (filePath ? `${req.protocol}://${req.get('host')}${filePath}` : '');
+      const driveUrl = filePath ? `${req.protocol}://${req.get('host')}${filePath}` : '';
       return {
         id: row.id,
         timestamp: row.timestamp,
@@ -65,7 +62,6 @@ router.get('/media', async (req, res) => {
         file_id: filePath,
         keterangan: row.keterangan,
         task_id: row.task_id,
-        storage_type: row.storage_type,
         batch_id: row.batch_id,
         task_judul: task.judul || '',
         task_schedule: task.tanggal && task.jam ? `${task.tanggal} ${task.jam}` : ''
@@ -143,9 +139,9 @@ router.post('/media/upload', authMiddleware(['media', 'admin']), upload.array('f
       const id = `MED-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
       
       await pool.execute(
-        `INSERT INTO media (id, timestamp, unit, uploader, kategori, filename, filetype, file_path, file_size, mime_type, storage_type, keterangan, task_id, batch_id)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [id, now, unit, finalUploader, finalKategori, filename, fileType, url, file.size, mimeType, 'local', finalKeterangan, task_id || null, finalBatchId]
+        `INSERT INTO media (id, timestamp, unit, uploader, kategori, filename, filetype, file_path, file_size, mime_type, keterangan, task_id, batch_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [id, now, unit, finalUploader, finalKategori, filename, fileType, url, file.size, mimeType, finalKeterangan, task_id || null, finalBatchId]
       );
       
       // Update task progress if task_id provided
@@ -176,7 +172,6 @@ router.post('/media/upload', authMiddleware(['media', 'admin']), upload.array('f
 router.delete('/media/:id', authMiddleware(['admin']), async (req, res) => {
   try {
     const { id } = req.params;
-    const { file_id } = req.query;
     
     const [rows] = await pool.execute('SELECT * FROM media WHERE id = ?', [id]);
     if (rows.length === 0) {
@@ -186,13 +181,11 @@ router.delete('/media/:id', authMiddleware(['admin']), async (req, res) => {
     const media = rows[0];
     const taskId = media.task_id;
     const unit = media.unit;
-    const storageType = media.storage_type;
-    const storedFileId = media.file_path;
+    const storedFilePath = media.file_path;
     
     // Delete file from storage
-    if (storageType !== 'r2' && file_id && file_id === storedFileId) {
-      // Extract relative path from URL
-      const relativePath = storedFileId.replace('/uploads/', '');
+    if (storedFilePath) {
+      const relativePath = storedFilePath.replace('/uploads/', '');
       deleteFile(relativePath);
     }
     
