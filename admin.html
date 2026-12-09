@@ -38,6 +38,8 @@
     .modal-overlay { animation: fadeIn 0.2s ease; }
     .modal { animation: slideUp 0.2s ease; }
     @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    /* Prevent SVG icons from growing uncontrollably in search inputs */
+    .relative svg { flex-shrink: 0; max-width: 1.25rem; max-height: 1.25rem; }
   </style>
 </head>
 <body class="min-h-screen">
@@ -166,7 +168,7 @@
           <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-4">
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
               <div class="relative">
-                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 flex-shrink-0" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                 <input type="text" id="userSearch" placeholder="Cari nama, username, unit..." class="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" oninput="filterUsers()">
               </div>
               <select id="userRoleFilter" onchange="filterUsers()" class="px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
