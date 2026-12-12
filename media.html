@@ -7,8 +7,8 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>Panel Media Sekolah</title>
-  <link rel="stylesheet" href="/public/tailwind.css?v=20261209-1">
-  <script src="config.js?v=20261209-1"></script>
+  <link rel="stylesheet" href="/public/tailwind.css?v=20261212b">
+  <script src="config.js?v=20261212b"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen">
 
@@ -169,7 +169,7 @@
 
     loadSiteConfig().then(cfg => {
       document.getElementById('navTitle').textContent = `Media Center ${cfg.EVENT_NAME}`;
-      maxFileMB = parseInt(cfg.MAX_FILE_MB) || 25;
+      maxFileMB = parseInt(cfg.MAX_FILE_MB, 10) || 25;
       document.getElementById('fileLabel').textContent = `Pilih Foto / Video (bisa banyak file • Maks ${maxFileMB}MB per file)`;
       document.getElementById('fileHint').textContent = `Maksimal ${maxFileMB}MB per file. Tidak ada batas total upload.`;
     });
@@ -358,7 +358,7 @@
       resetUploadProgress();
     });
 
-    document.getElementById('uploadForm').addEventListener('submit', async function(e) {
+    document.getElementById('uploadForm').addEventListener('submit', async function (e) {
       e.preventDefault();
       if (!requireSession()) return;
 
@@ -366,7 +366,7 @@
       const files = Array.from(input.files || []);
       if (files.length === 0) return;
 
-      const maxBytes = 5 * 1024 * 1024 * 1024; // 5GB
+      const maxBytes = 5 * 1024 * 1024 * 1024;
       const tooBig = files.find(function (file) { return file.size > maxBytes; });
       if (tooBig) {
         alert(`File "${tooBig.name}" terlalu besar (Maksimal 5GB). Silakan kompres terlebih dahulu.`);
@@ -387,13 +387,11 @@
 
       let success = 0;
       let failed = 0;
-      let aborted = false;
       let firstError = '';
       const batchId = 'BATCH-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
 
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
-
         setFileProgress(i, 0, 'Menunggu');
         updateOverallProgress(`Mengunggah ${i + 1}/${files.length}: ${file.name}`);
 
@@ -406,14 +404,7 @@
           formData.append('batch_id', batchId);
           formData.append('uploader', uploader);
 
-          const token = getStoredToken();
-          const res = await fetch('/api/media/upload', {
-            method: 'POST',
-            headers: { 'Authorization': 'Bearer ' + token },
-            body: formData
-          });
-
-          const result = await res.json();
+          const result = await apiUploadMedia(formData);
 
           if (result.status === 'success') {
             setFileProgress(i, 100, 'Selesai');
@@ -429,7 +420,6 @@
           if (row) row.setAttribute('title', err.message || 'Gagal mengunggah.');
           if (/Sesi/.test(err.message || '')) {
             requireSession();
-            aborted = true;
             break;
           }
         }

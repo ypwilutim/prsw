@@ -17,11 +17,11 @@
   <meta name="twitter:title" content="Galeri PERSAWI 2026">
   <meta name="twitter:description" content="Dokumentasi momen-momen seru PERSAWI 2026">
   <meta name="twitter:image" id="twitterImage" content="">
-  <link rel="stylesheet" href="/public/tailwind.css?v=20261209-1">
+  <link rel="stylesheet" href="/public/tailwind.css?v=20261212b">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="config.js?v=20261209-1"></script>
+  <script src="config.js?v=20261212b"></script>
   <style>
     :root {
       --bg: #0a0a0f;
@@ -926,7 +926,6 @@
 
   <!-- Feed Container -->
   <main class="feed-container" id="feedContainer">
-    <!-- Posts will be injected here -->
     <div id="emptyState" class="empty-state hidden">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
       <h3>Belum ada dokumentasi</h3>
@@ -1058,21 +1057,11 @@
     let currentSharePost = null;
 
     // ============ UTILITY FUNCTIONS ============
-    function escapeHtml(text) {
-      const div = document.createElement('div');
-      div.textContent = text;
-      return div.innerHTML;
-    }
-
-    function safeUrl(url) {
-      return url && /^https?:\/\//i.test(url) ? url : '#';
-    }
-
     function getPrimaryMediaUrl(item) {
       const r2Url = safeUrl(item.r2_url);
       const localUrl = safeUrl(item.local_url);
       const driveUrl = safeUrl(item.drive_url);
-      
+
       if (r2Url !== '#') return { primary: r2Url, fallback: localUrl !== '#' ? localUrl : driveUrl, source: 'r2' };
       if (localUrl !== '#') return { primary: localUrl, fallback: driveUrl, source: 'local' };
       if (driveUrl !== '#') return { primary: driveUrl, fallback: null, source: 'drive' };
@@ -1083,9 +1072,8 @@
       const fallback = element.dataset.fallback;
       const source = element.dataset.source;
       const hasFallbackTried = element.dataset.fallbackTried === 'true';
-      
+
       if (fallback && !hasFallbackTried) {
-        console.log(`[Media Fallback] ${source} failed, trying fallback:`, fallback);
         element.dataset.fallbackTried = 'true';
         element.src = fallback;
         if (element.tagName === 'VIDEO') {
@@ -1093,8 +1081,7 @@
         }
         return;
       }
-      
-      console.warn(`[Media Error] All sources failed for element:`, element);
+
       element.style.display = 'none';
       const placeholder = element.nextElementSibling;
       if (placeholder && placeholder.classList.contains('flex')) {
@@ -1141,7 +1128,7 @@
         info: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
       };
       toast.innerHTML = `
-        <div class="toast-icon">${icons[type]}</div>
+        <div class="toast-icon">${icons[type] || icons.info}</div>
         <div class="toast-content">
           <div class="toast-title">${escapeHtml(title)}</div>
           <div class="toast-message">${escapeHtml(message)}</div>
@@ -1175,15 +1162,16 @@
       const comments = first.comments || 0;
       const shares = first.shares || 0;
 
-      const avatarColor = `hsl(${first.uploader.split('').reduce((a, c) => a + c.charCodeAt(0), 0) % 360}, 60%, 45%)`;
+      const uploaderName = first.uploader || 'Petugas';
+      const avatarColor = `hsl(${uploaderName.split('').reduce((a, c) => a + c.charCodeAt(0), 0) % 360}, 60%, 45%)`;
 
-      function renderMediaElement(item, idx) {
+      function renderMediaElement(item) {
         const { primary, fallback, source } = getPrimaryMediaUrl(item);
         const hasMedia = primary !== '#';
         const fallbackAttr = fallback ? ` data-fallback="${escapeHtml(fallback)}"` : '';
         const sourceAttr = ` data-source="${source}"`;
         const altText = escapeHtml(item.keterangan || item.filename || 'Dokumentasi');
-        
+
         if (item.filetype === 'video') {
           return `
             <video src="${escapeHtml(primary)}" muted playsinline preload="none" data-lazy controls${!hasMedia ? ' style="display:none"' : ''}${fallbackAttr}${sourceAttr}
@@ -1203,11 +1191,11 @@
         <article class="post-card" style="animation-delay: ${index * 0.08}s" data-post-id="${escapeHtml(post.id)}">
           <header class="post-header">
             <div class="post-author">
-              <div class="avatar" style="background: ${avatarColor}">${escapeHtml(getInitials(first.uploader))}</div>
+              <div class="avatar" style="background: ${avatarColor}">${escapeHtml(getInitials(uploaderName))}</div>
               <div class="author-info">
-                <div class="author-name">${escapeHtml(first.uploader)}</div>
+                <div class="author-name">${escapeHtml(uploaderName)}</div>
                 <div class="author-meta">
-                  <span>${escapeHtml(first.unit)}</span>
+                  <span>${escapeHtml(first.unit || '-')}</span>
                   <span class="dot"></span>
                   <span>${formatRelativeTime(first.timestamp)}</span>
                 </div>
@@ -1218,12 +1206,12 @@
             </button>
           </header>
 
-          <div class="post-media ${hasMultiple ? 'carousel' : ''}" data-carousel="${hasMultiple ? post.id : ''}">
+          <div class="post-media ${hasMultiple ? 'carousel' : ''}" data-carousel="${hasMultiple ? escapeHtml(post.id) : ''}">
             ${hasMultiple ? `
               <div class="media-carousel" id="carousel-${escapeHtml(post.id)}">
                 ${items.map((item, i) => `
                   <div class="carousel-slide" data-index="${i}">
-                    ${renderMediaElement(item, i)}
+                    ${renderMediaElement(item)}
                   </div>
                 `).join('')}
               </div>
@@ -1233,7 +1221,7 @@
               <button class="carousel-nav prev" aria-label="Sebelumnya"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><polyline points="15 18 9 12 15 6"/></svg></button>
               <button class="carousel-nav next" aria-label="Berikutnya"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><polyline points="9 18 15 12 9 6"/></svg></button>
             ` : `
-              ${renderMediaElement(first, 0)}
+              ${renderMediaElement(first)}
               ${isVideo ? `<div class="media-type-badge"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>Video</span></div>` : ''}
             `}
           </div>
@@ -1264,7 +1252,7 @@
             <p class="caption-text">${parseHashtagsAndMentions(first.keterangan || first.filename || 'Dokumentasi')}</p>
             <div class="caption-meta">
               <span class="badge category">${KATEGORI_ICON[first.kategori] || ''}${escapeHtml(KATEGORI_LABEL[first.kategori] || first.kategori || 'Lainnya')}</span>
-              <span class="badge unit">${escapeHtml(first.unit)}</span>
+              <span class="badge unit">${escapeHtml(first.unit || '-')}</span>
             </div>
           </div>
 
@@ -1344,7 +1332,6 @@
 
       if (emptyState) emptyState.classList.add('hidden');
 
-      // Group by batch_id
       const postsMap = new Map();
       allMedia.forEach(item => {
         const key = item.batch_id || item.id;
@@ -1359,17 +1346,13 @@
 
       container.innerHTML = posts.map(renderPostCard).join('');
 
-      // Initialize carousels
       posts.forEach(post => {
         if (post.items.length > 1) {
           initCarousel(post.id);
         }
       });
 
-      // Attach action listeners
       attachActionListeners();
-
-      // Initialize viewport-based video autoplay
       initViewportVideoPlayer();
       initVideoClickHandler();
     }
@@ -1399,7 +1382,6 @@
       prevBtn?.addEventListener('click', () => goToSlide(currentIndex - 1));
       nextBtn?.addEventListener('click', () => goToSlide(currentIndex + 1));
 
-      // Touch swipe
       let startX = 0;
       carousel.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, { passive: true });
       carousel.addEventListener('touchend', e => {
@@ -1410,7 +1392,6 @@
 
     // ============ ACTION LISTENERS ============
     function attachActionListeners() {
-      // Like button
       document.querySelectorAll('.like-btn').forEach(btn => {
         btn.onclick = async () => {
           const postId = btn.dataset.postId;
@@ -1418,13 +1399,11 @@
           const currentCount = parseCount(countEl.textContent);
           const isLiked = btn.classList.toggle('liked');
 
-          // Optimistic update
           countEl.textContent = formatCount(isLiked ? currentCount + 1 : Math.max(0, currentCount - 1));
 
           try {
-            await apiRequest(`/media/${postId}/like`, { method: isLiked ? 'POST' : 'DELETE' });
+            await apiRequest(`/media/${encodeURIComponent(postId)}/like`, { method: isLiked ? 'POST' : 'DELETE' });
           } catch (e) {
-            // Revert on error
             btn.classList.toggle('liked');
             countEl.textContent = formatCount(currentCount);
             showToast('error', 'Gagal', 'Tidak bisa menyukai post');
@@ -1432,19 +1411,18 @@
         };
       });
 
-      // Comment toggle
       document.querySelectorAll('.comments-toggle').forEach(btn => {
         btn.onclick = async () => {
           const postId = btn.dataset.postId;
           if (!postId) return;
-          
+
           const postComments = document.querySelector(`.post-comments[data-post-id="${postId}"]`);
           if (!postComments) return;
-          
+
           const section = postComments.querySelector('.comments-section');
           const list = postComments.querySelector('[data-comments-list]');
           const isOpen = btn.classList.toggle('open');
-          
+
           if (isOpen) {
             if (section) section.classList.remove('hidden');
             await loadComments(postId, list);
@@ -1454,36 +1432,34 @@
         };
       });
 
-      // Comment submit
       document.querySelectorAll('.comment-submit').forEach(btn => {
         btn.onclick = async () => {
           const postId = btn.dataset.commentSubmit;
           if (!postId) return;
-          
+
           const input = document.querySelector(`[data-comment-input="${postId}"]`);
           if (!input) return;
-          
+
           const text = input.value.trim();
           const name = getStoredUser()?.nama || 'Anonim';
-          
+
           if (!text) return;
-          
+
           btn.disabled = true;
           btn.textContent = 'Mengirim...';
-          
+
           try {
-            const res = await fetch(`/api/media/${postId}/comments`, {
+            const res = await fetch(`/api/media/${encodeURIComponent(postId)}/comments`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ name, text })
             });
             const result = await res.json();
-            
+
             if (result.status === 'success') {
               input.value = '';
               const list = document.querySelector(`[data-comments-list="${postId}"]`);
               await loadComments(postId, list);
-              // Update comment count
               const countEl = document.querySelector(`.post-comments[data-post-id="${postId}"] .comments-count`);
               if (countEl) {
                 const current = parseCount(countEl.textContent);
@@ -1491,7 +1467,7 @@
               }
               showToast('success', 'Berhasil', 'Komentar terkirim');
             } else {
-              throw new Error(result.message);
+              throw new Error(result.message || 'Gagal mengirim komentar');
             }
           } catch (err) {
             showToast('error', 'Gagal', err.message);
@@ -1502,7 +1478,6 @@
         };
       });
 
-      // Enter key in comment input
       document.querySelectorAll('.comment-input').forEach(input => {
         input.onkeydown = (e) => {
           if (e.key === 'Enter' && !e.shiftKey) {
@@ -1513,7 +1488,6 @@
         };
       });
 
-      // Share button
       document.querySelectorAll('.share-btn').forEach(btn => {
         btn.onclick = () => {
           currentSharePost = btn.dataset.postId;
@@ -1521,7 +1495,6 @@
         };
       });
 
-      // Save button
       document.querySelectorAll('.save-btn').forEach(btn => {
         btn.onclick = () => {
           btn.classList.toggle('saved');
@@ -1532,23 +1505,21 @@
 
     function parseCount(str) {
       if (!str) return 0;
-      if (str.endsWith('K')) return parseFloat(str) * 1000;
-      if (str.endsWith('M')) return parseFloat(str) * 1000000;
-      return parseInt(str) || 0;
+      const clean = String(str).trim();
+      if (clean.endsWith('K')) return parseFloat(clean) * 1000;
+      if (clean.endsWith('M')) return parseFloat(clean) * 1000000;
+      return parseInt(clean, 10) || 0;
     }
 
-    // Load comments for a post
     async function loadComments(batchId, listElement) {
       if (!listElement) return;
       listElement.innerHTML = '<div class="text-center py-4 text-slate-500 text-sm">Memuat komentar...</div>';
-      
+
       try {
-        const result = await apiGet(`media?limit=1`); // We need a different approach
-        // Use direct fetch for comments
-        const res = await fetch(`/api/media/${batchId}/comments?limit=50`);
+        const res = await fetch(`/api/media/${encodeURIComponent(batchId)}/comments?limit=50`, { cache: 'no-store' });
         const data = await res.json();
-        
-        if (data.status === 'success' && data.data.length > 0) {
+
+        if (data.status === 'success' && Array.isArray(data.data) && data.data.length > 0) {
           listElement.innerHTML = data.data.map(c => `
             <div class="comment-item">
               <div class="comment-avatar">${escapeHtml(getInitials(c.name))}</div>
@@ -1573,14 +1544,13 @@
     async function handleShare(type) {
       if (!currentSharePost) return;
 
-      const post = allMedia.find(m => m.batch_id === currentSharePost || m.id === currentSharePost);
-      if (!post) return;
+      const matchingItems = allMedia.filter(m => m.batch_id === currentSharePost || m.id === currentSharePost);
+      if (!matchingItems.length) return;
 
-      const first = post[0] || post;
-      const shareUrl = `${window.location.origin}/public.html?post=${currentSharePost}`;
+      const first = matchingItems[0];
+      const shareUrl = `${window.location.origin}/public.html?post=${encodeURIComponent(currentSharePost)}`;
       const shareTitle = first.keterangan || first.filename || 'Dokumentasi PERSAWI 2026';
-      const shareText = `${shareTitle}\n\nDari ${first.unit} - ${first.uploader}\n\n#Lembaga #PERSAWI2026`;
-      const shareImage = safeUrl(first.drive_url);
+      const shareText = `${shareTitle}\n\nDari ${first.unit || '-'} - ${first.uploader || 'Petugas'}\n\n#Lembaga #PERSAWI2026`;
 
       try {
         switch (type) {
@@ -1600,8 +1570,6 @@
             }
             break;
           case 'instagram':
-            // For Instagram, we'd typically need to generate an image
-            // For now, copy text and guide user
             await navigator.clipboard.writeText(shareText + '\n\n' + shareUrl);
             showToast('info', 'Teks disalin', 'Buka Instagram Story, pilih "Teks", lalu tempel');
             break;
@@ -1650,7 +1618,7 @@
 
         validFiles.forEach(file => {
           if (selectedFiles.length >= 10) {
-            showToast('warning', 'Batas file', 'Maksimal 10 file per upload');
+            showToast('info', 'Batas file', 'Maksimal 10 file per upload');
             return;
           }
           selectedFiles.push(file);
@@ -1677,7 +1645,6 @@
       }
 
       window.removeFile = (index) => {
-        URL.revokeObjectURL(selectedFiles[index]?.previewUrl);
         selectedFiles.splice(index, 1);
         renderFilePreviews();
       };
@@ -1712,13 +1679,7 @@
         formData.append('keterangan', keterangan);
         selectedFiles.forEach(f => formData.append('files', f));
 
-        const res = await fetch('/api/media/upload', {
-          method: 'POST',
-          headers: { 'Authorization': 'Bearer ' + getStoredToken() },
-          body: formData
-        });
-
-        const result = await res.json();
+        const result = await apiUploadMedia(formData);
 
         if (result.status === 'success') {
           showToast('success', 'Berhasil!', `${result.data?.length || selectedFiles.length} file terunggah`);
@@ -1736,7 +1697,6 @@
       }
     }
 
-    // Load tasks for upload modal
     async function loadTasksForUpload() {
       try {
         const result = await apiGet('rundown');
@@ -1766,10 +1726,10 @@
     // ============ LOAD MEDIA ============
     async function loadMedia(append = false) {
       if (isLoadingMore) return;
-      
+
       const container = document.getElementById('feedContainer');
       const emptyState = document.getElementById('emptyState');
-      
+
       if (!append) {
         container.innerHTML = renderSkeleton(4);
         if (emptyState) emptyState.classList.add('hidden');
@@ -1778,7 +1738,6 @@
         allMedia = [];
       } else {
         isLoadingMore = true;
-        // Show loading indicator at bottom
         const loader = document.createElement('div');
         loader.id = 'loadMoreLoader';
         loader.className = 'text-center py-8 text-slate-500';
@@ -1789,30 +1748,28 @@
       try {
         const params = new URLSearchParams({ limit: '30' });
         if (paginationCursor) params.append('cursor', paginationCursor);
-        
+
         const result = await apiGet('media?' + params.toString());
         if (result.status !== 'success') throw new Error(result.message || 'Gagal memuat data');
-        
+
         const newMedia = Array.isArray(result.data) ? result.data : [];
         const pagination = result.pagination || {};
-        
+
         if (!append) {
           allMedia = newMedia;
         } else {
           allMedia = [...allMedia, ...newMedia];
         }
-        
+
         paginationCursor = pagination.nextCursor || null;
         hasMoreData = pagination.hasMore === true;
-        
+
         renderFeed();
-        
-        // Remove loader if appending
+
         const loader = document.getElementById('loadMoreLoader');
         if (loader) loader.remove();
         isLoadingMore = false;
-        
-        // Setup infinite scroll if has more data
+
         if (hasMoreData) {
           setupInfiniteScroll();
         }
@@ -1831,87 +1788,75 @@
       }
     }
 
-    // Infinite scroll setup
     function setupInfiniteScroll() {
       if (window._infiniteScrollObserver) return;
-      
+
       const sentinel = document.createElement('div');
       sentinel.id = 'scrollSentinel';
       sentinel.style.height = '1px';
       document.getElementById('feedContainer').appendChild(sentinel);
-      
+
       window._infiniteScrollObserver = new IntersectionObserver((entries) => {
         if (entries[0].isIntersecting && hasMoreData && !isLoadingMore) {
-          loadMedia(true); // append mode
+          loadMedia(true);
         }
       }, { rootMargin: '200px' });
-      
+
       window._infiniteScrollObserver.observe(sentinel);
     }
 
-    // ============ AUTO-PLAY VIDEOS IN VIEWPORT ============
     function initViewportVideoPlayer() {
       if (window._viewportVideoObserver) return;
-      
+
       let currentlyPlaying = null;
-      
+
       window._viewportVideoObserver = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
           const video = entry.target;
-          
+
           if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
-            // Video is at least 50% visible - play it
             if (video !== currentlyPlaying) {
-              // Pause previously playing video
               if (currentlyPlaying && !currentlyPlaying.paused) {
                 currentlyPlaying.pause();
               }
-              
-              // Load video if needed
+
               if (video.preload === 'none' && !video.dataset.loaded) {
                 video.preload = 'auto';
                 video.load();
                 video.dataset.loaded = 'true';
               }
-              
-              // Play with muted (required for autoplay)
+
               video.muted = true;
               video.play().catch(err => {
-                // Autoplay failed, keep paused
                 console.log('Autoplay prevented:', err.message);
               });
-              
+
               currentlyPlaying = video;
             }
           } else {
-            // Video left viewport - pause it
             if (video === currentlyPlaying && !video.paused) {
               video.pause();
               currentlyPlaying = null;
             }
           }
         });
-      }, { 
+      }, {
         rootMargin: '0px',
         threshold: [0, 0.25, 0.5, 0.75, 1.0]
       });
-      
-      // Observe all videos
+
       document.querySelectorAll('video[data-lazy]').forEach(v => {
         window._viewportVideoObserver.observe(v);
       });
     }
 
-    // Manual play/pause on click (toggle)
     function initVideoClickHandler() {
       document.querySelectorAll('video[data-lazy]').forEach(video => {
         if (video.dataset.clickHandler) return;
         video.dataset.clickHandler = 'true';
-        
-        video.addEventListener('click', function(e) {
-          // Don't toggle if clicking on controls
-          if (e.target === this && this.hasAttribute('controls')) {
-            // Clicked on video area, not controls
+
+        video.addEventListener('click', function () {
+          if (this.hasAttribute('controls')) {
             if (this.paused) {
               this.muted = true;
               this.play().catch(() => {});
@@ -1920,9 +1865,8 @@
             }
           }
         });
-        
-        // Ensure video loads when play is triggered (via controls)
-        video.addEventListener('play', function() {
+
+        video.addEventListener('play', function () {
           if (this.preload === 'none' && !this.dataset.loaded) {
             this.preload = 'auto';
             this.load();
@@ -1934,20 +1878,17 @@
 
     // ============ INIT ============
     document.addEventListener('DOMContentLoaded', async () => {
-      // Load config
       const cfg = await loadSiteConfig();
       const eventName = cfg.EVENT_NAME || 'PERSAWI 2026';
       document.getElementById('eventBadge').textContent = eventName;
       document.title = `Galeri ${eventName}`;
 
-      // Update OG tags
       const ogImage = cfg.OG_IMAGE || '';
       if (ogImage) {
         document.getElementById('ogImage').content = ogImage;
         document.getElementById('twitterImage').content = ogImage;
       }
 
-      // Check auth
       const session = getStoredUser();
       const token = getStoredToken();
       const fab = document.getElementById('fabUpload');
@@ -1956,42 +1897,38 @@
         fab.classList.remove('hidden');
         document.getElementById('uploadUnit').value = session.unit || '';
         document.getElementById('uploadUploader').value = session.nama || '';
-        
-        // Show dashboard button and set redirect based on role
+
         const dashboardBtn = document.getElementById('dashboardBtn');
         if (dashboardBtn) {
           dashboardBtn.style.display = 'flex';
           dashboardBtn.onclick = () => {
             const role = session.role;
-            let dashboardUrl = '/media.html'; // default for media
+            let dashboardUrl = '/media.html';
             if (role === 'admin') dashboardUrl = '/admin.html';
             else if (role === 'pendamping') dashboardUrl = '/register.html';
-            else if (role === 'juri') dashboardUrl = '/media.html'; // or dedicated jury page
+            else if (role === 'juri') dashboardUrl = '/media.html';
             window.location.href = dashboardUrl;
           };
         }
       }
 
-        // Event listeners
-        document.getElementById('refreshBtn').onclick = loadMedia;
-        document.getElementById('fabUpload').onclick = () => {
-          loadTasksForUpload();
-          openModal('uploadModal');
-        };
-        document.getElementById('modalClose').onclick = () => closeModal('uploadModal');
-        document.getElementById('modalCancel').onclick = () => { closeModal('uploadModal'); resetUploadForm(); };
-        document.getElementById('uploadForm').onsubmit = handleUpload;
+      document.getElementById('refreshBtn').onclick = () => loadMedia(false);
+      document.getElementById('fabUpload').onclick = () => {
+        loadTasksForUpload();
+        openModal('uploadModal');
+      };
+      document.getElementById('modalClose').onclick = () => closeModal('uploadModal');
+      document.getElementById('modalCancel').onclick = () => { closeModal('uploadModal'); resetUploadForm(); };
+      document.getElementById('uploadForm').onsubmit = handleUpload;
       document.getElementById('shareClose').onclick = () => closeModal('shareModal');
       document.querySelectorAll('.share-option-btn').forEach(btn => {
         btn.onclick = () => handleShare(btn.dataset.share);
       });
 
-      // Close modal on overlay click
       document.querySelectorAll('.modal-overlay').forEach(overlay => {
         overlay.onclick = e => { if (e.target === overlay) closeModal(overlay.id); };
       });
 
-      // ESC to close modals
       document.addEventListener('keydown', e => {
         if (e.key === 'Escape') {
           document.querySelectorAll('.modal-overlay.open').forEach(m => closeModal(m.id));

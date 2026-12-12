@@ -1,5 +1,27 @@
 // PERSAWI 2026 Media Center - Frontend Config (Standalone Version)
+const APP_VERSION = "20261212b";
 const API_URL = "/api";
+
+// Bersihkan cache lama saat versi frontend naik
+(function syncStandaloneCacheVersion() {
+  if (typeof window === 'undefined') return;
+  try {
+    const prevVersion = localStorage.getItem('persawi_standalone_version');
+    if (prevVersion !== APP_VERSION) {
+      [
+        'persawi_public_media_v1',
+        'persawi_public_stats_v1',
+        'persawi_public_media_v2',
+        'persawi_public_stats_v2',
+        'persawi_public_media_v3',
+        'persawi_public_stats_v3'
+      ].forEach(function (key) {
+        localStorage.removeItem(key);
+      });
+      localStorage.setItem('persawi_standalone_version', APP_VERSION);
+    }
+  } catch (e) {}
+})();
 
 function getStoredUser() {
   try {
@@ -25,12 +47,24 @@ function clearSession() {
 
 // Generic request helper
 async function apiRequest(endpoint, options = {}) {
-  const url = new URL(API_URL + endpoint, window.location.origin);
+  const normalizedEndpoint = endpoint.startsWith('/') ? endpoint : '/' + endpoint;
+  const url = new URL(API_URL + normalizedEndpoint, window.location.origin);
+  const method = (options.method || 'GET').toUpperCase();
   const headers = { 'Content-Type': 'application/json', ...options.headers };
   const token = getStoredToken();
   if (token) headers['Authorization'] = 'Bearer ' + token;
 
-  const res = await fetch(url.toString(), { ...options, headers });
+  const fetchOptions = {
+    ...options,
+    method,
+    headers
+  };
+
+  if (method === 'GET' && !fetchOptions.cache) {
+    fetchOptions.cache = 'no-store';
+  }
+
+  const res = await fetch(url.toString(), fetchOptions);
   return res.json();
 }
 
@@ -135,36 +169,34 @@ async function apiGetConfig() {
   return apiRequest('/config', { method: 'GET' });
 }
 
-  // Legacy compatibility - keep old functions but map to new ones
-  async function apiGet(action, params) {
-    // Parse action and query string (e.g., 'media?limit=30&cursor=xxx')
-    const [baseAction, queryString] = action.split('?');
-    const queryParams = queryString ? Object.fromEntries(new URLSearchParams(queryString)) : {};
-    const mergedParams = { ...params, ...queryParams };
+// Legacy compatibility - keep old functions but map to new ones
+async function apiGet(action, params) {
+  const [baseAction, queryString] = String(action || '').split('?');
+  const queryParams = queryString ? Object.fromEntries(new URLSearchParams(queryString)) : {};
+  const mergedParams = { ...params, ...queryParams };
 
-    // Map old actions to new endpoints
-    const actionMap = {
-      'media': () => apiGetMedia(mergedParams),
-      'getMedia': () => apiGetMedia(mergedParams),
-      'getRundown': () => apiGetRundown(),
-      'rundown': () => apiGetRundown(),
-      'verifySession': () => apiVerifySession(),
-      'getMyProgress': () => apiGetMyProgress(),
-      'my-progress': () => apiGetMyProgress(),
-      'task-progress': () => apiGetTaskProgress(),
-      'getTaskProgress': () => apiGetTaskProgress(),
-      'users': () => apiGetUsers(),
-      'getUsers': () => apiGetUsers(),
-      'getConfig': () => apiGetConfig(),
-      'getSekolah': () => apiGetSekolah(),
-      'getCompetitions': () => apiGetCompetitions(),
-      'getRegistrations': () => apiGetRegistrations(mergedParams),
-      'ping': () => apiRequest('/ping', { method: 'GET' })
-    };
-    
-    if (actionMap[baseAction]) return actionMap[baseAction]();
-    throw new Error('Unknown action: ' + baseAction);
-  }
+  const actionMap = {
+    'media': () => apiGetMedia(mergedParams),
+    'getMedia': () => apiGetMedia(mergedParams),
+    'getRundown': () => apiGetRundown(),
+    'rundown': () => apiGetRundown(),
+    'verifySession': () => apiVerifySession(),
+    'getMyProgress': () => apiGetMyProgress(),
+    'my-progress': () => apiGetMyProgress(),
+    'task-progress': () => apiGetTaskProgress(),
+    'getTaskProgress': () => apiGetTaskProgress(),
+    'users': () => apiGetUsers(),
+    'getUsers': () => apiGetUsers(),
+    'getConfig': () => apiGetConfig(),
+    'getSekolah': () => apiGetSekolah(),
+    'getCompetitions': () => apiGetCompetitions(),
+    'getRegistrations': () => apiGetRegistrations(mergedParams),
+    'ping': () => apiRequest('/ping', { method: 'GET' })
+  };
+
+  if (actionMap[baseAction]) return actionMap[baseAction]();
+  throw new Error('Unknown action: ' + baseAction);
+}
 
 async function apiGetCompetitions() {
   return apiRequest('/competitions', { method: 'GET' });
@@ -175,43 +207,42 @@ async function apiGetRegistrations(params = {}) {
   return apiRequest('/registrations' + (query ? '?' + query : ''), { method: 'GET' });
 }
 
-  async function apiPost(payload) {
-    const { action, endpoint, ...data } = payload;
+async function apiPost(payload) {
+  const { action, endpoint, ...data } = payload || {};
 
-    // Handle legacy format with endpoint property
-    if (endpoint) {
-      if (endpoint === 'rundown') {
-        if (action === 'create') return apiCreateRundown(data);
-        if (action === 'delete') return apiDeleteRundown(data.id);
-      }
-      if (endpoint === 'media') {
-        if (action === 'delete') return apiDeleteMedia(data.id);
-      }
-      if (endpoint === 'users') {
-        if (action === 'create') return apiCreateUser(data);
-      }
-      if (endpoint === 'config') {
-        if (action === 'update') return apiUpdateConfig(data.configs);
-      }
-      throw new Error('Unknown endpoint/action: ' + endpoint + '/' + action);
+  if (endpoint) {
+    if (endpoint === 'rundown') {
+      if (action === 'create') return apiCreateRundown(data);
+      if (action === 'delete') return apiDeleteRundown(data.id);
     }
-
-    const actionMap = {
-      'login': () => apiLogin(data.username, data.password),
-      'register': () => apiRegister(data.nama, data.unit, data.telepon),
-      'registerMedia': () => apiRegister(data.nama, data.unit, data.telepon),
-      'change-password': () => apiChangePassword(data.oldPassword, data.newPassword),
-      'changePassword': () => apiChangePassword(data.oldPassword, data.newPassword),
-      'addRundown': () => apiCreateRundown(data),
-      'deleteRundown': () => apiDeleteRundown(data.id),
-      'addUser': () => apiCreateUser(data),
-      'updateConfig': () => apiUpdateConfig(data.configs),
-      'deleteMedia': () => apiDeleteMedia(data.id)
-    };
-
-    if (actionMap[action]) return actionMap[action]();
-    throw new Error('Unknown action: ' + action);
+    if (endpoint === 'media') {
+      if (action === 'delete') return apiDeleteMedia(data.id);
+    }
+    if (endpoint === 'users') {
+      if (action === 'create') return apiCreateUser(data);
+    }
+    if (endpoint === 'config') {
+      if (action === 'update') return apiUpdateConfig(data.configs);
+    }
+    throw new Error('Unknown endpoint/action: ' + endpoint + '/' + action);
   }
+
+  const actionMap = {
+    'login': () => apiLogin(data.username, data.password),
+    'register': () => apiRegister(data.nama, data.unit, data.telepon),
+    'registerMedia': () => apiRegister(data.nama, data.unit, data.telepon),
+    'change-password': () => apiChangePassword(data.oldPassword, data.newPassword),
+    'changePassword': () => apiChangePassword(data.oldPassword, data.newPassword),
+    'addRundown': () => apiCreateRundown(data),
+    'deleteRundown': () => apiDeleteRundown(data.id),
+    'addUser': () => apiCreateUser(data),
+    'updateConfig': () => apiUpdateConfig(data.configs),
+    'deleteMedia': () => apiDeleteMedia(data.id)
+  };
+
+  if (actionMap[action]) return actionMap[action]();
+  throw new Error('Unknown action: ' + action);
+}
 
 const DEFAULT_SITE_CONFIG = {
   EVENT_NAME: "PERSAWI 2026",
@@ -280,4 +311,34 @@ function isTaskOverdue(tanggal, jam) {
   if (!tanggal || !jam) return false;
   const due = new Date(String(tanggal) + 'T' + String(jam) + ':00');
   return due.getTime() < Date.now();
+}
+
+// Service Worker auto-update jika sw.js digunakan
+if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    });
+
+    navigator.serviceWorker.register('sw.js?v=' + encodeURIComponent(APP_VERSION))
+      .then(function (reg) {
+        reg.update().catch(function () {});
+        if (reg.waiting) {
+          reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+        }
+        reg.addEventListener('updatefound', function () {
+          const newWorker = reg.installing;
+          if (!newWorker) return;
+          newWorker.addEventListener('statechange', function () {
+            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+              newWorker.postMessage({ type: 'SKIP_WAITING' });
+            }
+          });
+        });
+      })
+      .catch(function () {});
+  });
 }

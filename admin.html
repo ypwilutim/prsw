@@ -7,11 +7,11 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>Admin Koordinator - PERSAWI 2026</title>
-  <link rel="stylesheet" href="/public/tailwind.css?v=20261209-1">
+  <link rel="stylesheet" href="/public/tailwind.css?v=20261212b">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="config.js?v=20261209-1"></script>
+  <script src="config.js?v=20261212b"></script>
   <style>
     :root {
       --bg: #f8fafc;
@@ -38,7 +38,6 @@
     .modal-overlay { animation: fadeIn 0.2s ease; }
     .modal { animation: slideUp 0.2s ease; }
     @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-    /* Prevent SVG icons from growing uncontrollably in search inputs */
     .relative svg { flex-shrink: 0; max-width: 1.25rem; max-height: 1.25rem; }
   </style>
 </head>
@@ -328,9 +327,7 @@
         <h2 class="font-bold text-lg">Detail Media</h2>
         <button onclick="closeMediaDetailModal()" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
       </div>
-      <div class="modal-body p-4 overflow-y-auto flex-1" id="mediaDetailContent">
-        <!-- Content loaded dynamically -->
-      </div>
+      <div class="modal-body p-4 overflow-y-auto flex-1" id="mediaDetailContent"></div>
     </div>
   </div>
 
@@ -391,7 +388,6 @@
   <div id="toastContainer" class="fixed bottom-6 right-6 z-50 space-y-2"></div>
 
   <script>
-    // ============ INIT & AUTH ============
     const user = getStoredUser();
     if (!user || user.role !== 'admin' || !getStoredToken()) {
       window.location.href = 'login.html';
@@ -420,12 +416,11 @@
       const container = document.getElementById('toastContainer');
       const toast = document.createElement('div');
       toast.className = `animate-fade-in px-4 py-3 rounded-lg shadow-lg text-white min-w-[280px] max-w-md ${type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-red-600' : 'bg-slate-600'}`;
-      toast.innerHTML = `<div class="font-medium">${title}</div><div class="text-sm opacity-90 mt-1">${message}</div>`;
+      toast.innerHTML = `<div class="font-medium">${escapeHtml(title)}</div><div class="text-sm opacity-90 mt-1">${escapeHtml(message)}</div>`;
       container.appendChild(toast);
       setTimeout(() => toast.remove(), 4000);
     }
 
-    // ============ TAB MANAGEMENT ============
     function switchTab(tabName) {
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const isActive = btn.dataset.tab === tabName;
@@ -436,14 +431,12 @@
       document.querySelectorAll('.tab-content').forEach(content => {
         content.classList.toggle('hidden', content.id !== `tab-${tabName}`);
       });
-      // Load data for tab
       if (tabName === 'rundown') loadRundown();
       else if (tabName === 'media') loadAllMedia();
       else if (tabName === 'users') loadUsers();
       else if (tabName === 'config') loadConfig();
     }
 
-    // ============ LOAD INITIAL DATA ============
     document.getElementById('runDate').value = new Date().toISOString().slice(0, 10);
     document.getElementById('runTime').value = '08:00';
 
@@ -459,15 +452,12 @@
       document.getElementById('cfgRegEnabled').checked = cfg.PENDAFTARAN_ENABLED === 'true';
     });
 
-    // Tab click handlers
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.onclick = () => switchTab(btn.dataset.tab);
     });
 
-    // Default tab
     switchTab('rundown');
 
-    // ============ RUNDOWN TAB ============
     async function loadRundown() {
       if (!requireSession()) return;
       try {
@@ -539,7 +529,7 @@
       form.reset();
       document.getElementById('rundownId').value = '';
       document.getElementById('rundownModalTitle').textContent = id ? 'Edit Rundown' : 'Tambah Rundown';
-      
+
       if (id) {
         const task = rundownTasks.find(t => t.id === id);
         if (task) {
@@ -570,7 +560,7 @@
       const btn = e.target.querySelector('button[type="submit"]');
       const isEdit = !!document.getElementById('rundownId').value;
       btn.disabled = true;
-      btn.textContent = isEdit ? 'Menyimpan...' : 'Menyimpan...';
+      btn.textContent = 'Menyimpan...';
 
       try {
         const data = {
@@ -582,12 +572,9 @@
           keterangan: document.getElementById('runKeterangan').value.trim()
         };
 
-        let result;
-        if (isEdit) {
-          result = await apiPost({ action: 'update', id: document.getElementById('rundownId').value, endpoint: 'rundown', ...data });
-        } else {
-          result = await apiPost({ action: 'create', endpoint: 'rundown', ...data });
-        }
+        const result = isEdit
+          ? await apiPost({ action: 'update', id: document.getElementById('rundownId').value, endpoint: 'rundown', ...data })
+          : await apiPost({ action: 'create', endpoint: 'rundown', ...data });
 
         if (result.status === 'success') {
           showToast('success', 'Berhasil', isEdit ? 'Rundown diperbarui' : 'Rundown ditambahkan');
@@ -621,7 +608,6 @@
       }
     }
 
-    // ============ MEDIA TAB ============
     async function loadAllMedia() {
       try {
         const result = await apiGet('media?limit=500');
@@ -676,7 +662,7 @@
             <div class="text-xs text-slate-500 max-w-xs truncate">${escapeHtml(item.keterangan)}</div>
           </td>
           <td class="p-3 text-right whitespace-nowrap space-x-2">
-            ${hasMedia 
+            ${hasMedia
               ? `<a href="${escapeHtml(mediaUrl)}" target="_blank" rel="noopener" class="text-xs btn-info px-2.5 py-1.5 rounded">Buka</a>`
               : `<span class="text-xs bg-slate-300 text-slate-500 px-2.5 py-1.5 rounded cursor-not-allowed">Tidak tersedia</span>`
             }
@@ -691,7 +677,7 @@
     function openMediaDetail(id) {
       const item = allMedia.find(m => m.id === id);
       if (!item) return;
-      
+
       const modal = document.getElementById('mediaDetailModal');
       const content = document.getElementById('mediaDetailContent');
       const mediaUrl = safeUrl(item.drive_url);
@@ -717,16 +703,17 @@
           <div>
             <span class="text-slate-500 text-sm">File</span>
             <div class="mt-2">
-              ${hasMedia 
-                ? (isVideo 
+              ${hasMedia
+                ? (isVideo
                   ? `<video src="${escapeHtml(mediaUrl)}" controls class="w-full max-h-96 rounded-lg bg-black"></video>`
                   : `<img src="${escapeHtml(mediaUrl)}" alt="${escapeHtml(item.filename)}" class="max-w-full max-h-96 rounded-lg">`)
                 : `<div class="p-8 text-center text-slate-500 bg-slate-100 rounded-lg">File tidak tersedia</div>`
               }
             </div>
             ${hasMedia ? `<div class="flex gap-2 pt-4 border-t border-slate-200">
-              <a href="${escapeHtml(mediaUrl)}" target="_blank" class="btn-primary px-4 py-2 rounded-lg text-sm">Buka File Asli</a>
+              <a href="${escapeHtml(mediaUrl)}" target="_blank" rel="noopener" class="btn-primary px-4 py-2 rounded-lg text-sm">Buka File Asli</a>
             </div>` : ''}
+          </div>
         </div>
       `;
       modal.classList.remove('hidden');
@@ -755,7 +742,6 @@
       }
     }
 
-    // ============ USERS TAB ============
     let usersPage = 1;
     let usersPageSize = 25;
     let usersSearch = '';
@@ -776,9 +762,8 @@
         if (result.status !== 'success') throw new Error(result.message || 'Gagal memuat akun');
         allUsers = result.users || [];
 
-        // Apply filters
-        let filtered = allUsers.filter(u => {
-          const matchesSearch = !usersSearch || 
+        const filtered = allUsers.filter(u => {
+          const matchesSearch = !usersSearch ||
             (u.nama && u.nama.toLowerCase().includes(usersSearch.toLowerCase())) ||
             (u.username && u.username.toLowerCase().includes(usersSearch.toLowerCase())) ||
             (u.unit && u.unit.toLowerCase().includes(usersSearch.toLowerCase()));
@@ -787,10 +772,9 @@
           return matchesSearch && matchesRole && matchesStatus;
         });
 
-        // Pagination
         const totalPages = Math.ceil(filtered.length / usersPageSize);
         if (usersPage > totalPages) usersPage = totalPages || 1;
-        
+
         const start = (usersPage - 1) * usersPageSize;
         const paginated = filtered.slice(start, start + usersPageSize);
 
@@ -819,7 +803,7 @@
         };
         const roleLabel = { admin: 'Admin', media: 'Media', pendamping: 'Pendamping', juri: 'Juri' };
         const initials = (u.nama || u.username || 'U').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
-        const lastLogin = u.last_login_at ? formatTanggalID(u.last_login_at.split('T')[0]) + ' ' + u.last_login_at.split('T')[1]?.slice(0,5) : 'Belum pernah';
+        const lastLogin = u.last_login_at ? formatTanggalID(u.last_login_at.split('T')[0]) + ' ' + u.last_login_at.split('T')[1]?.slice(0, 5) : 'Belum pernah';
 
         return `
         <tr class="hover:bg-slate-50" data-user-id="${escapeHtml(u.id)}">
@@ -834,7 +818,7 @@
             </div>
           </td>
           <td class="p-3">
-            <span class="text-xs px-2 py-0.5 rounded-full font-medium ${roleColors[u.role] || 'bg-slate-100 text-slate-800'}">${roleLabel[u.role] || u.role}</span>
+            <span class="text-xs px-2 py-0.5 rounded-full font-medium ${roleColors[u.role] || 'bg-slate-100 text-slate-800'}">${escapeHtml(roleLabel[u.role] || u.role)}</span>
           </td>
           <td class="p-3 text-slate-700">${escapeHtml(u.unit || '-')}</td>
           <td class="p-3">
@@ -870,31 +854,26 @@
       }
 
       let html = `<span class="text-sm text-slate-500 mr-4">Total: ${totalCount} akun</span>`;
-      
-      // Previous
       html += `<button onclick="loadUsers(${usersPage - 1})" ${usersPage === 1 ? 'disabled' : ''} class="btn-secondary px-3 py-1 rounded text-xs ${usersPage === 1 ? 'opacity-50 cursor-not-allowed' : ''}">&laquo; Sebelumnya</button>`;
-      
-      // Page numbers
+
       const startPage = Math.max(1, usersPage - 2);
       const endPage = Math.min(totalPages, usersPage + 2);
-      
+
       if (startPage > 1) {
         html += `<button onclick="loadUsers(1)" class="btn-secondary px-3 py-1 rounded text-xs">1</button>`;
         if (startPage > 2) html += `<span class="px-2 text-slate-400">...</span>`;
       }
-      
+
       for (let i = startPage; i <= endPage; i++) {
         html += `<button onclick="loadUsers(${i})" class="px-3 py-1 rounded text-xs ${i === usersPage ? 'bg-primary text-white' : 'btn-secondary'}">${i}</button>`;
       }
-      
+
       if (endPage < totalPages) {
         if (endPage < totalPages - 1) html += `<span class="px-2 text-slate-400">...</span>`;
         html += `<button onclick="loadUsers(${totalPages})" class="btn-secondary px-3 py-1 rounded text-xs">${totalPages}</button>`;
       }
-      
-      // Next
+
       html += `<button onclick="loadUsers(${usersPage + 1})" ${usersPage === totalPages ? 'disabled' : ''} class="btn-secondary px-3 py-1 rounded text-xs ${usersPage === totalPages ? 'opacity-50 cursor-not-allowed' : ''}">Selanjutnya &raquo;</button>`;
-      
       container.innerHTML = html;
     }
 
@@ -907,10 +886,7 @@
       updateBulkActions();
     }
 
-    function updateBulkActions() {
-      const selected = document.querySelectorAll('.user-checkbox:checked').length;
-      // Could add bulk action toolbar here
-    }
+    function updateBulkActions() {}
 
     function openUserModal(id = null) {
       const modal = document.getElementById('userModal');
@@ -923,19 +899,23 @@
       document.getElementById('userActive').checked = true;
 
       if (id) {
-        const user = allUsers.find(u => u.id === id);
-        if (user) {
-          document.getElementById('userId').value = user.id;
-          document.getElementById('userRole').value = user.role;
-          document.getElementById('userUnit').value = user.unit || '';
-          document.getElementById('userNama').value = user.nama || '';
-          document.getElementById('userUsername').value = user.username || '';
-          document.getElementById('userPhone').value = user.telepon || '';
-          document.getElementById('userActive').checked = user.is_active;
+        const targetUser = allUsers.find(u => u.id === id);
+        if (targetUser) {
+          document.getElementById('userId').value = targetUser.id;
+          document.getElementById('userRole').value = targetUser.role;
+          document.getElementById('userUnit').value = targetUser.unit || '';
+          document.getElementById('userNama').value = targetUser.nama || '';
+          document.getElementById('userUsername').value = targetUser.username || '';
+          document.getElementById('userPhone').value = targetUser.telepon || '';
+          document.getElementById('userActive').checked = Boolean(targetUser.is_active);
         }
       }
       modal.classList.remove('hidden');
       document.body.style.overflow = 'hidden';
+    }
+
+    function openAddUserModal() {
+      openUserModal(null);
     }
 
     function closeUserModal() {
@@ -963,12 +943,9 @@
         const password = document.getElementById('userPassword').value.trim();
         if (password) data.password = password;
 
-        let result;
-        if (isEdit) {
-          result = await apiPost({ action: 'update', id: document.getElementById('userId').value, endpoint: 'users', ...data });
-        } else {
-          result = await apiPost({ action: 'create', endpoint: 'users', ...data });
-        }
+        const result = isEdit
+          ? await apiPost({ action: 'update', id: document.getElementById('userId').value, endpoint: 'users', ...data })
+          : await apiPost({ action: 'create', endpoint: 'users', ...data });
 
         if (result.status === 'success') {
           showToast('success', 'Berhasil', isEdit ? 'Akun diperbarui' : 'Akun ditambahkan');
@@ -987,9 +964,9 @@
 
     async function toggleUserStatus(id, isActive) {
       if (!requireSession()) return;
-      const user = allUsers.find(u => u.id === id);
-      if (!user) return;
-      
+      const targetUser = allUsers.find(u => u.id === id);
+      if (!targetUser) return;
+
       try {
         const result = await apiPost({ action: 'update', id: id, endpoint: 'users', is_active: isActive });
         if (result.status === 'success') {
@@ -1019,10 +996,6 @@
       }
     }
 
-    // Remove old functions that are no longer needed
-    // openUserDetail, closeUserDetail, editUserForm submit, deleteUser are replaced
-
-    // ============ CONFIG TAB ============
     function loadConfig() {
       loadSiteConfig().then(cfg => {
         document.getElementById('cfgEventName').value = cfg.EVENT_NAME || '';
@@ -1071,26 +1044,32 @@
       }
     });
 
-    // User search & filter listeners
     ['userSearch', 'userRoleFilter', 'userStatusFilter'].forEach(id => {
       const el = document.getElementById(id);
-      if (el) el.addEventListener('input', filterUsers);
-      if (el) el.addEventListener('change', filterUsers);
+      if (el) {
+        el.addEventListener('input', filterUsers);
+        el.addEventListener('change', filterUsers);
+      }
     });
     document.getElementById('userPageSize')?.addEventListener('change', () => loadUsers(1));
 
-    // ============ MODAL CLOSE ON OVERLAY ============
     document.querySelectorAll('.modal-overlay').forEach(overlay => {
-      overlay.onclick = e => { if (e.target === overlay) { overlay.classList.add('hidden'); document.body.style.overflow = ''; } };
+      overlay.onclick = e => {
+        if (e.target === overlay) {
+          overlay.classList.add('hidden');
+          document.body.style.overflow = '';
+        }
+      };
     });
 
-    // ESC to close modals
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
-        document.querySelectorAll('.modal-overlay:not(.hidden)').forEach(m => { m.classList.add('hidden'); document.body.style.overflow = ''; });
+        document.querySelectorAll('.modal-overlay:not(.hidden)').forEach(m => {
+          m.classList.add('hidden');
+          document.body.style.overflow = '';
+        });
       }
     });
-
   </script>
 </body>
 </html>
